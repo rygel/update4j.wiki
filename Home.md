@@ -156,7 +156,7 @@ To override the version, delegate should be loaded as follows:
 ~$> java --module-path . -m uptodate --delegate=com.example.MyDelegate
 ``` 
 
-And for update and launch handlers you should list them in the configuration. If you attempt override, but the class could not be loaded, it falls back to the default behavior using the version.
+And for update and launch handlers you should list them in the configuration in the `<handler>` element. If you attempt to override, but the class could not be loaded, it falls back to the default behavior using the version.
 
 
 # Properties
