@@ -111,7 +111,7 @@ Here's an example of a perfectly valid configuration with dummy URLs and locatio
 </configuration>
 ```
 
-You load this file with the `Configuration::read` method. you can create new configurations and output them with the `Configuration::write` method.
+You load this file with the `Configuration::read` method. You can create new configurations in code and output them with the `Configuration::write` method.
 
 # Handlers
 In order to make your project as updatable as possible we leveraged Java's [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) mechanism which has been greatly improved in Java 9. There are 3 services you can provide.
