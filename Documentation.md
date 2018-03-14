@@ -167,7 +167,7 @@ module hello.world {
 
 Delegate will only be used when you start the framework with its main method, as follows:
 
-```powershell
+```batchfile
 ~$> java --module-path . -m uptodate
 ``` 
 
@@ -181,7 +181,7 @@ All handlers have a method `version()`. When there are more than one of a specif
 To override the version, delegate should be loaded as follows:
 
 
-```powershell
+```batchfile
 ~$> java --module-path . -m uptodate --delegate=com.example.MyDelegate
 ``` 
 
