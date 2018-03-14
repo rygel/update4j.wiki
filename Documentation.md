@@ -5,6 +5,7 @@ The UpToDate Project makes it very easy to push new versions of your software to
 All you need is a special file called the "configuration", which the framework checks against for possible updates. This
 file should be available on the web for download, and load its content into the framework.
 
+### Features
 Whenever you wish to release an update, all you need is publish a new version of the configuration and the job will be done by itself. It will pull all dependencies from the locations declared in the configuration and download them into the file location declared in the configuration.
 
 As an extra layer of security, the framework has the ability to sign dependency files and put the signature into the configuration. Upon download, it will check against your public key if the file is correctly signed and reject the download otherwise.
@@ -28,6 +29,34 @@ When your download is complete (or even when you didn't do any updates at all) y
 
 As a side feature you can run your application in single-instance mode. Think of your favorite text editor; double clicking a file when the editor is already running will just hand over that file to running instance.
 Using `SingleInstanceManager` operates exactly the same; if invoked on the first instance it will set up listeners. When you try to start it again these listeners will be notified and its command-line arguments wee be passed over.
+
+### Lifecycle
+
+While grasping how everything comes together might be complex at first, it is its powerful flexibility that really counts. Once you understand the lifecycle, it should be pretty straightforward.
+
+Your application will consist of 2 parts, the bootstrap application and the business application.
+The bootstrap is where you generally do the update/launch logic. The business application is the regular application you want to distribute.
+
+There are 2 ways to start the bootstrap:
+
+* **Standard Mode:**
+  Run your own main method and use UpToDate as a regular dependency.
+
+* **Delegate mode:**
+  Run UpToDate's main method from `uptodate.UpToDate` and it will forward the process to a registered delegate. Continue use this framework as a regular dependency as in standard mode. This mechanism allows you to easily replace your main by simply adding a newer delegate to the module-path.
+
+Once your bootstrap application is running (in either mode) you will normally do some setups of your choice and then load a configuration from a location of your choice. Once the configuration is loaded there are 3 paths to continue:
+
+* **Update:** Using the configuration, the framework will locate your local files and check if they are synchronized by comparing the checksum of the file with the one declared in the config. In the event the system detects that updates should be performed it will download *only the files that requires an update*. You can also provide a public key and all downloads will be verified against the signature declared in the config.<br><br>You can optionally monitor the download progress by providing an `UpdateHandler`. By default all progress will be reported in the console.
+
+  > &star; **Note:** Showing the download progress in the console uses the backspace character `\b` which not might work as desired in your IDE's console. It should work in any terminal application, though.
+
+* **Launch:** Using your already running bootstrap application, dynamically load your business application onto the running VM using Java 9's [`ModuleLayer`](https://docs.oracle.com/javase/9/docs/api/java/lang/ModuleLayer.html). This is effectively the handover from the bootstrap to your regular application.<br><br>Since there might be many versions of your application in the module-path, and as you might want to start it in any possible way -- which is outside the scope of this framework -- you must provide a `LaunchHandler` which is created in the boot layer, accepts the newly-created `ModuleLayer` and starts your application. There is no default behavior, so failing to provide a handler will fail the launch.
+
+* **Update to Temp Directory:** While some applications may want to always run the newest version and may check for updates *before* the launch, some applications might make it completely user-feedback based. You may first launch your app before any update check, silently check if updates are available and tell the user that updates are available. The user may opt to update it now, but be aware that you cannot ***replace*** your old files as the JVM locks them upon launching onto the new layer. You might of-course create new files, but you will have to control the deletions of the old files yourself.<br><br>The framework gives a nice alternative: Namely, download all new files to a predefined directory, restart the whole application and finalize the update in the bootstrap upon restart by calling `UpToDate::finalizeUpdate`, then launch the newest version.
+
+
+
 
 # Example Configuration
 
