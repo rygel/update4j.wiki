@@ -213,8 +213,8 @@ config.getResolvedProperty("prop.name");
 Creating new Configurations can be using one of the builder methods using fluent chaining:
 
 ```java                                                                                                         
-PrivateKey key = ... // Load a private key                          
-                                                                                                            
+PrivateKey key = ... // Load a private key        
+                                                                    
 Configuration.Builder cb = Configuration
                 .withBase(URI.create("https://example.com/"),               
 			  Paths.get("/home/myapp/"))
@@ -235,10 +235,10 @@ Configuration.Builder cb = Configuration
                  .library(Library.Refernce.at(myFile1).build()) 
 
                  // Path will be same as uri
-                 .library(Library.Refernce.at(myFile2).uri(URI.create("file.zip")).build()) 
+                 .library(Library.Refernce.at(myFile2).uri(URI.create("file.zip")).build())
 
                   // Uri will be same a path
-                  .library(Library.Refernce.at(myFile3).path(Paths.get("app.jar")).build()) 
+                  .library(Library.Refernce.at(myFile3).path(Paths.get("app.jar")).build())
 
       
 
