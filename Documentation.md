@@ -232,13 +232,13 @@ Configuration.Builder cb = Configuration
              .resolveSystemProperty("user.dir")
 
              // List this file, uri and path are same as filename
-             .library(Library.Refernce.at(myFile1).build()) 
+             .library(Library.Reference.at(myFile1).build()) 
 
              // Path will be same as uri
-             .library(Library.Refernce.at(myFile2).uri(URI.create("file.zip")).build())
+             .library(Library.Reference.at(myFile2).uri(URI.create("file.zip")).build())
 
              // Uri will be same a path
-             .library(Library.Refernce.at(myFile3).path(Paths.get("app.jar")).build())
+             .library(Library.Reference.at(myFile3).path(Paths.get("app.jar")).build())
 
       
 
