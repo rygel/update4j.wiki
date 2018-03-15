@@ -216,29 +216,29 @@ Creating new Configurations can be using one of the builder methods using fluent
 PrivateKey key = ... // Load a private key        
                                                                     
 Configuration.Builder cb = Configuration
-                .withBase(URI.create("https://example.com/"),               
-			  Paths.get("/home/myapp/"))
+             .withBase(URI.create("https://example.com/"),               
+		       Paths.get("/home/myapp/"))
                          
-		.signer(key) // used to sign the files
+             .signer(key) // used to sign the files
 
-                // List this property
-                .property("app.name", "MyApplication")
+             // List this property
+             .property("app.name", "MyApplication")
 
-                 // Automatically resolves system property
-                 .property("user.location", "${user.home}/myapp/");
+             // Automatically resolves system property
+             .property("user.location", "${user.home}/myapp/");
 
-                 // Don't list this property but use a placeholder when 
-                 // a matching string has been found
-                 .resolveSystemProperty("user.dir")
+             // Don't list this property but use a placeholder when 
+             // a matching string has been found
+             .resolveSystemProperty("user.dir")
 
-                 // List this file, uri and path are same as filename
-                 .library(Library.Refernce.at(myFile1).build()) 
+             // List this file, uri and path are same as filename
+             .library(Library.Refernce.at(myFile1).build()) 
 
-                 // Path will be same as uri
-                 .library(Library.Refernce.at(myFile2).uri(URI.create("file.zip")).build())
+             // Path will be same as uri
+             .library(Library.Refernce.at(myFile2).uri(URI.create("file.zip")).build())
 
-                  // Uri will be same a path
-                  .library(Library.Refernce.at(myFile3).path(Paths.get("app.jar")).build())
+             // Uri will be same a path
+             .library(Library.Refernce.at(myFile3).path(Paths.get("app.jar")).build())
 
       
 
