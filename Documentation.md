@@ -34,7 +34,7 @@ Using `SingleInstanceManager` operates exactly the same; if invoked on the first
 
 While grasping how everything comes together might be complex at first, it is its powerful flexibility that really counts. Once you understand the lifecycle, it should be pretty straightforward.
 
-Your application will consist of 2 parts, the bootstrap application and the business application.
+Your application will consist of 2 parts, the *bootstrap application* and the *business application*.
 The bootstrap is where you generally do the update/launch logic. The business application is the regular application you want to distribute.
 
 There are 2 ways to start the bootstrap:
@@ -43,7 +43,7 @@ There are 2 ways to start the bootstrap:
   Run your own main method and use UpToDate as a regular dependency.
 
 * **Delegate mode:**
-  Run UpToDate's main method from `uptodate.UpToDate` and it will forward the process to a registered delegate. Continue use this framework as a regular dependency as in standard mode. This mechanism allows you to easily replace your main by simply adding a newer delegate to the module-path.
+  Run UpToDate's main method from `uptodate.UpToDate` and it will forward the process to a registered delegate. Continue use this framework as a regular dependency as in standard mode. This mechanism allows you to easily update your bootstrap by simply adding a newer delegate to the module-path.
 
 Once your bootstrap application is running (in either mode) you will normally do some setups of your choice and then load a configuration from a location of your choice. Once the configuration is loaded there are 3 paths to continue:
 
@@ -58,7 +58,9 @@ Once your bootstrap application is running (in either mode) you will normally do
 
 
 
-# Example Configuration
+# Example
+
+### Example Configuration
 
 Here's an example of a perfectly valid configuration with dummy URLs and locations; comments inline:
 
@@ -140,17 +142,116 @@ Here's an example of a perfectly valid configuration with dummy URLs and locatio
 </configuration>
 ```
 
-You load this file with the `Configuration::read` method. You can create new configurations in code and output them with the `Configuration::write` method.
+### Example Configuration Usage
+
+Loading a config into code is very easy:
+
+```java
+Configuration config = null;
+try(InputStreamReader in = new InputStreamReader(myUrl.openStream()) {
+    config = Configuration.read(in);
+}
+```
+
+On the other side, writing a config to a file is just the same:
+
+```java
+try(Writer out = Files.newBufferedWriter(Paths.get("config.xml"))) {
+    config.write(out);
+}
+```
+
+Using config methods:
+
+```java
+/*
+ * Updates all outdated files
+ */
+config.update();
+
+
+/*
+ * Updates all outdated files and verifies against the given public key
+ */
+config.update(myCert);
+
+/*
+ * Updates all outdated files and saves them in a temporary location.
+ * To finalize the update, call UpToDate.finalizeUpdate()
+ */
+config.updateTemp(tempDir);
+
+/*
+ * Launches the business application
+ */
+config.launch();
+
+/*
+ * Launches the business application and pass the list as arguments
+ */
+config.launch(List.of("a","b","c"));
+
+
+/*
+ * The timestamp when this configuration was created
+ */
+config.getTimestamp();
+
+
+/*
+ * Get a list of all libraries listed in the config
+ */
+config.getLibraries();
+
+
+/*
+ * Return the resolved value of the property, after replacing all placeholders
+ */
+config.getResolvedProperty("prop.name");
+```
+
+Creating new Configurations can be using one of the builder methods:
+
+```java                                                                                                         
+PrivateKey key = ... // Load a private key                          
+                                                                                                            
+Configuration.Builder cb = Configuration                                                                    
+				.withBase(URI.create("https://example.com/"),               
+					  Paths.get("/home/myapp/"))                          
+				.signer(key); // used to sign the files
+
+                                // List this property
+                                .property("app.name", "MyApplication")
+
+                                // Automatically resolves system property
+                                .property("user.location", "${user.home}/myapp/");
+
+                                // Don't list this property but use a placeholder when a matching string has been found
+                                .resolveSystemProperty("user.dir")
+
+                                // List this file, uri and path are same as filename
+                                .library(Library.Refernce.at(myFile1).build()) 
+
+                                // Path will be same as uri
+                                .library(Library.Refernce.at(myFile2).uri(URI.create("file.zip")).build()) 
+
+                                // Uri will be same a path
+                                .library(Library.Refernce.at(myFile3).path(Paths.get("app.jar")).build()) 
+
+      
+
+Configuration config = cb.build();
+```
+
 
 # Handlers
 In order to make your project as updatable as possible we leveraged Java's [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) mechanism which has been greatly improved in Java 9. There are 3 services you can provide.
 
-1. **Delegate** &mdash; Let's you replace your `main()` method.<br>Think about it: You can download or launch your code whenever you want, but you are still stuck with the main method that *calls* the update or launch to start. It is only after the main has been launched, that the new modules can be loaded. By providing a delegate, your main method is out-sourced to a different location, which is easily replacable by listing a new version in the configuration.
+1. **Delegate** &mdash; Let's you replace your `main()` method i.e. the bootstrap.<br>Think about it: You can download or launch your code whenever you want from the bootstrap, but the main method can't update itself. In other words, the config only makes it possible to update the business application not the bootstrap. By providing a delegate, your main method is out-sourced to a different location, which is easily replaceable by listing a new version in the configuration &mdash; the new delegate will be used from next restart until a newer version is once again pushed.
 
-2. **Update Handler** &mdash; Monitors the update life-cycle with callbacks for every state change. Since this is loaded on the boot layer (i.e. we need an instance of it way before you launch the configuration), the best way to update it is by listing your new version in the configuration and it will load the new one **on the next restart**.
+2. **Update Handler** &mdash; Monitors the update life-cycle with callbacks for every state change. Since this is loaded on the bootstrap (i.e. we need an instance of it way before you launch the business application), the best way to update it is by listing your new version in the configuration and it will load the new one **on the next restart**.
 
-3. **Launch Handler** &mdash; Created when we are about to launch the application. This handler serves as the main method 
-for your newly launched application (via the configuration). This is different from delegate, as this is used when you use the launch mechanism of the framework, while delegate replaces the main method way before the framework kicks in.
+3. **Launch Handler** &mdash; Created when we are about to launch the business application. This handler serves as the main method for your newly launched application.
 
 
 All handlers are part of the `uptodate.service` package. In order to make your handler discoverable, the module containing it should be in the module-path and be declared in the `module-info` as follows:
@@ -165,32 +266,43 @@ module hello.world {
 }
 ```
 
-Delegate will only be used when you start the framework with its main method, as follows:
+Delegate mode will only be used when you start the framework with its main method, as follows:
 
 ```batchfile
-~$> java --module-path . -m uptodate
+~$> java --module-path . --module uptodate
+``` 
+
+Or in shorthand:
+
+```batchfile
+~$> java -p . -m uptodate
 ``` 
 
 <br>
 
-> &star; **Note:** If you wish not to use a delegate, you can just start your application with your own `main()` and use the `Configuration` class for the rest of the app life-cycle.
+> &star; **Note:** If you wish not to use a delegate, you can just start your application with your own `main()`. See [Lifecycle](https://github.com/uptodate-project/uptodate/wiki/Documentation#lifecycle) about **Standard Mode**.
 
 <br>
 
 All handlers have a method `version()`. When there are more than one of a specific handler in the module-path, the one with the highest version will be loaded.
-To override the version, delegate should be loaded as follows:
+To override the version, the delegate should be loaded as follows:
 
 
 ```batchfile
-~$> java --module-path . -m uptodate --delegate=com.example.MyDelegate
+~$> java --module-path . --module uptodate --delegate=com.example.MyDelegate
 ``` 
 
-And for update and launch handlers you should list them in the configuration in the `<handler>` element. If you attempt to override, but the class could not be loaded, it falls back to the default behavior using the version.
+And for update and launch handlers you should list them in the configuration in the `<handler>` element. If you attempt to override, but the class could not be loaded, it falls back to the default behavior using the version. It will output a warning in the error stream:
 
+```
+a.b.MyHandler not found between providers for uptodate.service.LaunchHandler, using a.b.MyOtherHandler instead.
+```
+
+All class names should be written in *Canonical Class Name*, i.e. the string return when calling `clazz.getCanonicalName()`.
 
 # Properties
 
-You can list properties in the config the similar as you would in a maven POM file. You can then refer to them using the placeholder `${prop.name}`.
+You can list properties in the config similar to how you would in a maven POM file. You can then refer to them using the placeholder `${prop.name}`.
 
 Properties can be injected into all URIs, paths, handler class names, and into other properties' value itself.
 In the latter, it is valid unless it creates a cycle (prop1 referring to prop2 that refers to prop1).
