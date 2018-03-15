@@ -178,6 +178,11 @@ In order to make your project as updatable as possible we leveraged Java's [`Ser
 
 3. **Launch Handler** &mdash; Created when we are about to launch the business application. This handler serves as the main method for your newly launched application.
 
+<br>
+
+> &#9733; **Important:** All handlers are bound and resolved in the bootstrap application. New versions will **not** be available until a restart is done. This is true even for `LaunchHandler`.
+
+<br>
 
 All handlers are part of the `org.update4j.service` package. In order to make your handler discoverable, the module containing it should be in the module-path and be declared in the `module-info` as follows:
 
