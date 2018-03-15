@@ -62,7 +62,7 @@ Once your bootstrap application is running (in either mode) you will normally do
 
 ### Example Configuration
 
-[Here](http://update4j-docs.s3-website-us-east-1.amazonaws.com/config.xml) in an example of a perfectly valid configuration with dummy URLs and locations; read the inline comments.
+[Here](http://docs.update4j.org/config.xml) in an example of a perfectly valid configuration with dummy URLs and locations; read the inline comments.
 
 
 ### Example Configuration Usage
