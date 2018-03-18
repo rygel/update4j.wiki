@@ -256,7 +256,7 @@ All required files are listed as a library. Valid attributes are:
 All libraries must be referenced by a valid absolute URI, and an absolute file path must be given where it will be downloaded.
 If most of your files have the same base URI/path you may reference it in the `<base>` element. All relative locations will resolve against the base. You might still override the base by giving an absolute URI/path for the library.
 
-If the base is specified, and the library has one of the two (only uri or path) specified, it will infer the other by either using the full path - if it is relative to the base - or just the last part - if it is absolute.
+If the base is specified, and the library has one of the two (only uri or path) specified, it will infer the other by either using the full path of the other - if it is relative to the base - or just the last part - if it is absolute.
 
 
 
