@@ -51,7 +51,7 @@ Once your bootstrap application is running (in either mode) you will normally do
 
   > &star; **Note:** Showing the download progress in the console uses the backspace character `\b` which not might work as desired in your IDE's console. It should work in any terminal application, though.
 
-* **Launch:** Using your already running bootstrap application, dynamically load your business application onto the running VM using Java 9's [`ModuleLayer`](https://docs.oracle.com/javase/9/docs/api/java/lang/ModuleLayer.html). This is effectively the handover from the bootstrap to your regular application.<br><br>Since there might be many versions of your application in the module-path, and as you might want to start it in any possible way -- which is outside the scope of this framework -- you must provide a `LaunchHandler` which is created in the boot layer, accepts the newly-created `ModuleLayer` and starts your application. There is no default behavior, so failing to provide a handler will fail the launch.
+* **Launch:** Using your already running bootstrap application, dynamically load your business application onto the running VM using Java 9's [`ModuleLayer`](https://docs.oracle.com/javase/9/docs/api/java/lang/ModuleLayer.html). This is effectively the handover from the bootstrap to your regular application.<br><br>Since there might be many versions of your application in the module-path, and as you might want to start it in any possible way -- which is outside the scope of this framework -- you must provide a `Launcher` which accepts some information passed over from the bootstrap and starts your application. There is no default behavior, so failing to provide a launcher will fail the launch.
 
 * **Update to Temp Directory:** While some applications may want to always run the newest version and may check for updates *before* the launch, some applications might make it completely user-feedback based. You may first launch your app before any update check, silently check if updates are available and tell the user that updates are available. The user may opt to update it now, but be aware that you cannot ***replace*** your old files as the JVM locks them upon launching onto the new layer. You might of-course create new files, but you will have to control the deletions of the old files yourself.<br><br>The framework gives a nice alternative: Namely, download all new files to a predefined directory, restart the whole application and finalize the update in the bootstrap upon restart by calling `Update::finalizeUpdate`, then launch the newest version.
 
@@ -62,7 +62,7 @@ Once your bootstrap application is running (in either mode) you will normally do
 
 ### Example Configuration
 
-[Here](http://docs.update4j.org/config.xml) in an example of a perfectly valid configuration with dummy URLs and locations; read the inline comments.
+[Here](http://docs.update4j.org/wiki/documentation/config.xml) in an example of a perfectly valid configuration with dummy URLs and locations; read the inline comments.
 
 
 ### Example Configuration Usage
@@ -169,20 +169,15 @@ Configuration config = cb.build();
 ```
 
 
-# Handlers
+# Dealing with Providers
 In order to make your project as updatable as possible we leveraged Java's [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) mechanism which has been greatly improved in Java 9. There are 3 services you can provide.
 
-1. **Delegate** &mdash; Let's you replace your `main()` method i.e. the bootstrap.<br>Think about it: You can download or launch your code whenever you want from the bootstrap, but the main method can't update itself. In other words, the config only makes it possible to update the business application not the bootstrap. By providing a delegate, your main method is out-sourced to a different location, which is easily replaceable by listing a new version in the configuration &mdash; the new delegate will be used from next restart until a newer version is once again pushed.
+1. **Delegate** &mdash; Easily lets you replace your bootstrap application when starting the framework in **Delegate Mode**. When you want to push a new version of the bootstrap, simply list it in the configuration (it is recommended to set the `modulepath` to false; same with all dependencies running in the bootstrap). When the new version is located on the next bootstrap restart, the new version will be selected.
 
 2. **Update Handler** &mdash; Monitors the update life-cycle with callbacks for every state change. Since this is loaded on the bootstrap (i.e. we need an instance of it way before you launch the business application), the best way to update it is by listing your new version in the configuration and it will load the new one **on the next restart**.
 
-3. **Launch Handler** &mdash; Created when we are about to launch the business application. This handler serves as the main method for your newly launched application.
+3. **Launcher** &mdash; The hand-over to the business application, like the main method. The launcher may be in a different module of the rest of the application.<br><br>If the launcher is listed in the configuration *and* the `modulepath` attribute is set to true, then the current newest version will be used. Otherwise the newest version at the time of the bootstrap startup will be located.
 
-<br>
-
-> &#9733; **Important:** All handlers are bound and resolved in the bootstrap application. New versions will **not** be available until a restart is done. This is true even for `LaunchHandler`.
-
-<br>
 
 All handlers are part of the `org.update4j.service` package. In order to make your handler discoverable, the module containing it should be in the module-path and be declared in the `module-info` as follows:
 
@@ -191,7 +186,7 @@ module hello.world {
     // for delegates
     provides org.update4j.service.Delegate with hello.world.providers.MyDelegate;
 
-    // same with other handlers
+    // same with other providers
     provides org.update4j.service.UpdateHandler with hello.world.handlers.MyUpdateHandler;
 }
 ```
@@ -214,7 +209,7 @@ Or in shorthand:
 
 <br>
 
-All handlers have a method `version()`. When there are more than one of a specific handler in the module-path, the one with the highest version will be loaded.
+All services have a method `version()`. When there are more than one of a specific provider in the module-path, the one with the highest version will be loaded.
 To override the version, the delegate should be loaded as follows:
 
 
@@ -222,7 +217,7 @@ To override the version, the delegate should be loaded as follows:
 ~$> java --module-path . --module org.update4j --delegate=com.example.MyDelegate
 ``` 
 
-And for update and launch handlers you should list them in the configuration in the `<handler>` element. If you attempt to override, but the class could not be loaded, it falls back to the default behavior using the version. It will output a warning in the error stream:
+And for update handler and launcher you should list them in the configuration in the `<provider>` element. If you attempt to override, but the class could not be loaded, it falls back to the default behavior using the version. It will output a warning in the error stream:
 
 ```
 a.b.MyHandler not found between providers for org.update4j.service.LaunchHandler, using a.b.MyOtherHandler instead.
@@ -232,7 +227,7 @@ All class names should be written in *Canonical Class Name*, i.e. the string ret
 
 # Properties
 
-You can list properties in the config similar to how you would in a maven POM file. You can then refer to them using the placeholder `${prop.name}`.
+You can list properties in the config similar to how you would in a maven POM file. You can then refer to them using the placeholder `${prop.key}`.
 
 Properties can be injected into all URIs, paths, handler class names, and into other properties' value itself.
 In the latter, it is valid unless it creates a cycle (prop1 referring to prop2 that refers to prop1).
@@ -252,7 +247,7 @@ All required files are listed as a library. Valid attributes are:
 |path|Where the file should be downloaded on the client's machine.|
 |checksum|The Adler32 checksum of the file. Used to check if an existing file is outdated.|
 |size|The file size.
-|modulepath|Whether the file should be loaded on the module path. Non jar files must not declare this `true`. Jar files might also not want to be loaded and not get locked. For instance, delegates and handlers which are loaded before the configuration is used or on next restart.|
+|modulepath|Whether the file should be loaded on the business application module path. Non jar files must not declare this `true`. Jar files might also not want to be loaded, as files running in the bootstrap.|
 |comment|An optional string you may use to signal anything to an observer. E.g. it may say "restart" to signal that if this file was downloaded now, it requires a restart.|
 |signature|A Base64 string of the signature. Generated when a private key is supplied to the framework.|
 
@@ -263,9 +258,7 @@ If most of your files have the same base URI/path you may reference it in the `<
 
 If the base is specified, and the library has one of the two (only uri or path) specified, it will infer the other by either using the full path - if it is relative to the base - or just the last part - if it is absolute.
 
-# Using the Configuration
 
-### TODO Still working on this part
 
 
 
