@@ -193,14 +193,14 @@ module hello.world {
 
 Delegate mode will be used when you start the framework with its main method, as follows:
 
-```batchfile
-~$> java --module-path . --module org.update4j
+```shell
+$ java --module-path . --module org.update4j
 ``` 
 
 Or in shorthand:
 
-```batchfile
-~$> java -p . -m org.update4j
+```shell
+$ java -p . -m org.update4j
 ``` 
 
 Or by calling any method from the `org.update4j.Bootstrap` class.
@@ -215,8 +215,8 @@ All services have a method `version()`. When there are more than one of a specif
 To override the version, the delegate should be loaded as follows:
 
 
-```batchfile
-~$> java --module-path . --module org.update4j --delegate=com.example.MyDelegate
+```shell
+$ java --module-path . --module org.update4j --delegate=com.example.MyDelegate
 ``` 
 
 And for update handler and launcher you should list them in the configuration in the `<provider>` element. If you attempt to override, but the class could not be loaded, it falls back to the default behavior using the version. It will output a warning in the error stream:
