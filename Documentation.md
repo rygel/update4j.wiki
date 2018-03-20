@@ -249,7 +249,7 @@ All required files are listed as a library. Valid attributes are:
 |path|Where the file should be downloaded on the client's machine.|
 |checksum|The Adler32 checksum of the file. Used to check if an existing file is outdated.|
 |size|The file size.
-|modulepath|Whether the file should be loaded on the business application module path. Non jar files must not declare this `true`. Jar files might also not want to be loaded, as files running in the bootstrap.|
+|modulepath|Whether the file should be loaded on the business application module path. Non jar files must not declare this `true`. Some jar files might also not want to be loaded, such as files running in the bootstrap.|
 |comment|An optional string you may use to signal anything to an observer. E.g. it may say "restart" to signal that if this file was downloaded now, it requires a restart.|
 |signature|A Base64 string of the signature. Generated when a private key is supplied to the framework.|
 
@@ -259,6 +259,10 @@ All libraries must be referenced by a valid absolute URI, and an absolute file p
 If most of your files have the same base URI/path you may reference it in the `<base>` element. All relative locations will resolve against the base. You might still override the base by giving an absolute URI/path for the library.
 
 If the base is specified, and the library has one of the two (only uri or path) specified, it will infer the other by either using the full path of the other - if it is relative to the base - or just the last part - if it is absolute.
+
+<br>
+
+> &star; **Note:** If an OS specific library's URI or Path uses an OS specific property in the configuration file, `Configuration::read` will not be able to resolve these values on other operating systems. The `getUri()` and `getPath()` methods in `Library` will always return null in such cases.
 
 
 
