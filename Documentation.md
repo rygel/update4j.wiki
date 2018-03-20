@@ -43,7 +43,7 @@ There are 2 ways to start the bootstrap:
   Run your own main method and use update4j as a regular dependency.
 
 * **Delegate mode:**
-  Run update4j's main method from `org.update4j.Main` and it will forward the process to a registered delegate. Continue use this framework as a regular dependency as in standard mode. This mechanism allows you to easily update your bootstrap by simply adding a newer delegate to the module-path.
+  Run update4j's main method from `org.update4j.Bootstrap` and it will forward the process to a registered delegate. Continue use this framework as a regular dependency as in standard mode. This mechanism allows you to easily update your bootstrap by simply adding a newer delegate to the module-path.
 
 Once your bootstrap application is running (in either mode) you will normally do some setups of your choice and then load a configuration from a location of your choice. Once the configuration is loaded there are 3 paths to continue:
 
@@ -184,14 +184,14 @@ All handlers are part of the `org.update4j.service` package. In order to make yo
 ```java
 module hello.world {
     // for delegates
-    provides org.update4j.service.Delegate with hello.world.providers.MyDelegate;
+    provides org.update4j.service.Delegate with hello.world.MyDelegate;
 
     // same with other providers
-    provides org.update4j.service.UpdateHandler with hello.world.handlers.MyUpdateHandler;
+    provides org.update4j.service.UpdateHandler with hello.world.MyUpdateHandler;
 }
 ```
 
-Delegate mode will only be used when you start the framework with its main method, as follows:
+Delegate mode will be used when you start the framework with its main method, as follows:
 
 ```batchfile
 ~$> java --module-path . --module org.update4j
@@ -202,6 +202,8 @@ Or in shorthand:
 ```batchfile
 ~$> java -p . -m org.update4j
 ``` 
+
+Or by calling any method from the `org.update4j.Bootstrap` class.
 
 <br>
 
