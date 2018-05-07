@@ -155,13 +155,14 @@ Configuration.Builder cb = Configuration
              .resolveSystemProperty("user.dir")
 
              // List this file, uri and path are same as filename
+             // We use an object of type Library.Reference.Builder, so we build it on done
              .library(Library.Reference.at(myFile1).build()) 
 
              // Path will be same as uri
              .library(Library.Reference.at(myFile2).uri(URI.create("file.zip")).build())
 
              // Uri will be same a path
-             .library(Library.Reference.at(myFile3).path(Paths.get("app.jar")).build())
+             .library(Library.Reference.at(myFile3).path(Paths.get("app.jar")).build());
 
       
 
