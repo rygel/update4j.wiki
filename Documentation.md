@@ -161,7 +161,7 @@ Configuration.Builder cb = Configuration
              // Path will be same as uri
              .library(Library.Reference.at(myFile2).uri(URI.create("file.zip")).build())
 
-             // Uri will be same a path
+             // Uri will be same as path
              .library(Library.Reference.at(myFile3).path(Paths.get("app.jar")).build());
 
       
