@@ -165,6 +165,7 @@ Configuration.Builder cb = Configuration
 
       
 
+// Once all settings are set, let's build it
 Configuration config = cb.build();
 ```
 
