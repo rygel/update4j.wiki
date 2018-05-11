@@ -170,7 +170,7 @@ Path dir = Paths.get("target").toAbsolutePath();
 
 Files.walk(dir).forEach(path -> {
 
-    if(path.isRegularFile()) // ignore sub-directories
+    if(Files.isRegularFile(path)) // ignore sub-directories
         cb.library(Library.Reference.at(path).build());
 
 });
