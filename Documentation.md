@@ -165,6 +165,15 @@ Configuration.Builder cb = Configuration
              .library(Library.Reference.at(myFile3).path(Paths.get("app.jar")).build());
 
       
+// Let's add all files from a directory
+Path dir = Paths.get("target").toAbsolutePath();
+
+Files.walk(dir).forEach(path -> {
+
+    if(path.isRegularFile()) // ignore sub-directories
+        cb.library(Library.Reference.at(path).build());
+
+});
 
 // Once all settings are set, let's build it
 Configuration config = cb.build();
