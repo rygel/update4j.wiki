@@ -96,7 +96,7 @@ config.update();
 /*
  * Updates all outdated files and verifies against the given public key
  */
-config.update(myCert);
+config.update(myPubKey);
 
 /*
  * Updates all outdated files and saves them in a temporary location.
