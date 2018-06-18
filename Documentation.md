@@ -333,7 +333,7 @@ Using classpath or modulepath or even mixing them both together is fully support
 
 ### Access Classpath in Modulepath
 
-All automatic modules have out-of-the-box access to files in the classpath. Explicit modules can't express a dependency on the unnamed module, use an automatic module as a bridge between the two.
+All automatic modules have out-of-the-box access to files in the classpath. Explicit modules can't express a dependency on the unnamed module, use an automatic module as a bridge between the two. It does have reflective access.
 
 ### Access Modulepath in Classpath
 
