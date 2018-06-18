@@ -276,7 +276,7 @@ You might also start it in the classpath:
 $ java -cp * org.update4j.Bootstrap
 ```
 
-Or mix them both (assume `classpath` and `modulepath` are dirctories):
+Or mix them both (assume `classpath` and `modulepath` are directories):
 
 ```shell
 $ java -cp classpath/* -p modulepath/ -m org.update4j
