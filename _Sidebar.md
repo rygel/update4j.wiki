@@ -12,4 +12,4 @@
 * [Properies](https://github.com/update4j/update4j/wiki/Documentation#properties)
 * [Libraries](https://github.com/update4j/update4j/wiki/Documentation#libraries)
   * [Classpath and Modulepath](https://github.com/update4j/update4j/wiki/Documentation#classpath-and-modulepath)
-* [URI and Path](https://github.com/update4j/update4j/wiki/Documentation#uri-and-path)
+  * [URI and Path](https://github.com/update4j/update4j/wiki/Documentation#uri-and-path)
