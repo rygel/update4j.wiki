@@ -181,7 +181,7 @@ Configuration config = cb.build();
 
 
 # Dealing with Providers
-In order to make your project as updatable as possible we leveraged Java's [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) mechanism which has been greatly improved in Java 9. There are 3 services you can provide.
+In order to make your project as updatable as possible we leveraged Java's [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) mechanism which has been greatly improved in Java 9. There are 3 services you can provide. All providers are part of the `org.update4j.service` package. 
 
 1. **Delegate** &mdash; Easily lets you replace your bootstrap application when starting the framework in **Delegate Mode**. When you want to push a new version of the bootstrap, simply list it in the configuration. When the new version is located on the next bootstrap restart, the new version will be selected.
 
@@ -191,7 +191,7 @@ In order to make your project as updatable as possible we leveraged Java's [`Ser
 
 ## Advertising Providers
 
-All providers are part of the `org.update4j.service` package. In order to make your provider discoverable, they must be "advertised".
+In order to make your provider discoverable, they must be "advertised".
 
 ### Providers Loaded in the Modulepath
 
