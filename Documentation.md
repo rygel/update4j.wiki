@@ -43,7 +43,7 @@ There are 2 ways to start the bootstrap:
   Run your own main method and use update4j as a regular dependency.
 
 * **Delegate Mode:**
-  Run update4j's main method from `org.update4j.Bootstrap` and it will forward the process to a registered delegate. Continue use this framework as a regular dependency as in standard mode. This mechanism allows you to easily update your bootstrap by simply adding a newer delegate to the module-path.
+  Run update4j's main method from `org.update4j.Bootstrap` and it will forward the process to a registered delegate. Continue use this framework as a regular dependency as in standard mode. This mechanism allows you to easily update your bootstrap by simply adding a newer delegate to the classpath or modulepath.
 
 Once your bootstrap application is running (in either mode) you will normally do some setups of your choice and then load a configuration from a location of your choice. Once the configuration is loaded there are 3 paths to continue:
 
