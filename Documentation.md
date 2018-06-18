@@ -340,7 +340,7 @@ All automatic modules have out-of-the-box access to files in the classpath. Expl
 The classpath cannot access the modulepath in the new module layer. The only way to gain access is with reflection using the `LaunchContext::getClassLoader` class loader:
 
 ```java
-Class<?> clazz = Class.forName("my.package_in_a_module.ClassName", true, ctx.getClassLoader());
+Class<?> clazz = Class.forName("com.example.ClassName", true, ctx.getClassLoader());
 ```
 
 The classpath does have access to the whole bootstrap application, even on the modulepath, even without reflection.
@@ -349,7 +349,7 @@ The classpath does have access to the whole bootstrap application, even on the m
 
 The bootstrap application does not have access to the classes added after a launch. You can access it via reflection in the same manner detailed above.
 
-# URI and Path
+## URI and Path
 
 All libraries must be referenced by a valid absolute URI, and an absolute file path must be given where it will be downloaded.
 If most of your files have the same base URI/path you may reference it in the `<base>` element. All relative locations will resolve against the base. You might still override the base by giving an absolute URI/path for the library.
