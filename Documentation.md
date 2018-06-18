@@ -19,7 +19,7 @@ your private key; it'll do the rest itself.
 
 <br>
 
-When your download is complete (or even when you didn't do any updates at all) you can *dynamically* load the files listed in the configuration onto the Java Module System and will be readily be available to the rest of the application. (Please refer to Java 9's [`ModuleLayer`](https://docs.oracle.com/javase/9/docs/api/java/lang/ModuleLayer.html) for more details).
+When your download is complete (or even when you didn't do any updates at all) you can *dynamically* load the files listed in the configuration onto the Java Module System (or the classpath, if specified in the config) and will be readily be available to the rest of the application. (Please refer to Java 9's [`ModuleLayer`](https://docs.oracle.com/javase/9/docs/api/java/lang/ModuleLayer.html) for more details).
 
 <br>
 
@@ -28,7 +28,7 @@ When your download is complete (or even when you didn't do any updates at all) y
 <br>
 
 As a side feature you can run your application in single-instance mode. Think of your favorite text editor; double clicking a file when the editor is already running will just hand over that file to running instance.
-Using `SingleInstanceManager` operates exactly the same; if invoked on the first instance it will set up listeners. When you try to start it again these listeners will be notified and its command-line arguments wee be passed over.
+Using `SingleInstanceManager` operates exactly the same; if invoked on the first instance it will set up listeners. When you try to start it again these listeners will be notified and its command-line arguments well be passed over.
 
 ### Lifecycle
 
@@ -51,9 +51,9 @@ Once your bootstrap application is running (in either mode) you will normally do
 
   > &star; **Note:** Showing the download progress in the console uses the backspace character `\b` which not might work as desired in your IDE's console. It should work in any terminal application, though.
 
-* **Launch:** Using your already running bootstrap application, dynamically load your business application onto the running VM using Java 9's [`ModuleLayer`](https://docs.oracle.com/javase/9/docs/api/java/lang/ModuleLayer.html). This is effectively the handover from the bootstrap to your regular application.<br><br>Since there might be many versions of your application in the module-path, and as you might want to start it in any possible way -- which is outside the scope of this framework -- you must provide a `Launcher` which accepts some information passed over from the bootstrap and starts your application. There is no default behavior, so failing to provide a launcher will fail the launch.
+* **Launch:** Using your already running bootstrap application, dynamically load your business application onto the running VM by extending the classpath, or using Java 9's [`ModuleLayer`](https://docs.oracle.com/javase/9/docs/api/java/lang/ModuleLayer.html) for modular jars -- depending in the configuration. This is effectively the handover from the bootstrap to your regular application.<br><br>Since there might be many versions of your application in the classpath or modulepath, and as you might want to start it in any possible way -- which is outside the scope of this framework -- you must provide a `Launcher` which accepts some information passed over from the bootstrap and starts your application. There is no default behavior, so failing to provide a launcher will fail the launch.
 
-* **Update to Temp Directory:** While some applications may want to always run the newest version and may check for updates *before* the launch, some applications might make it completely user-feedback based. You may first launch your app before any update check, silently check if updates are available and tell the user that updates are available. The user may opt to update it now, but be aware that you cannot ***replace*** your old files as the JVM locks them upon launching onto the new layer. You might of-course create new files, but you will have to control the deletions of the old files yourself.<br><br>The framework gives a nice alternative: Namely, download all new files to a predefined directory, restart the whole application and finalize the update in the bootstrap upon restart by calling `Update::finalizeUpdate`, then launch the newest version.
+* **Update to Temp Directory:** While some applications may want to always run the newest version and may check for updates *before* the launch, some applications might make it completely user-feedback based. You may first launch your app before any update check, silently check if updates are available and tell the user that updates are available. The user may opt to update it now, but be aware that you cannot ***replace*** your old files as the JVM locks them upon launch. You might of-course create new files, but you will have to control the deletions of the old files yourself.<br><br>The framework gives a nice alternative: Namely, download all new files to a predefined directory, restart the whole application and finalize the update in the bootstrap upon restart by calling `Update::finalizeUpdate`, then launch the newest version.
 
 
 
@@ -183,14 +183,19 @@ Configuration config = cb.build();
 # Dealing with Providers
 In order to make your project as updatable as possible we leveraged Java's [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) mechanism which has been greatly improved in Java 9. There are 3 services you can provide.
 
-1. **Delegate** &mdash; Easily lets you replace your bootstrap application when starting the framework in **Delegate Mode**. When you want to push a new version of the bootstrap, simply list it in the configuration (it is recommended to set the `modulepath` to false; same with all dependencies running in the bootstrap). When the new version is located on the next bootstrap restart, the new version will be selected.
+1. **Delegate** &mdash; Easily lets you replace your bootstrap application when starting the framework in **Delegate Mode**. When you want to push a new version of the bootstrap, simply list it in the configuration. When the new version is located on the next bootstrap restart, the new version will be selected.
 
-2. **Update Handler** &mdash; Monitors the update life-cycle with callbacks for every state change. Since this is loaded on the bootstrap (i.e. we need an instance of it way before you launch the business application), the best way to update it is by listing your new version in the configuration and it will load the new one **on the next restart**.
+2. **Update Handler** &mdash; Monitors the update life-cycle with callbacks for every state change.
 
-3. **Launcher** &mdash; The hand-over to the business application, like the main method. The launcher may be in a different module of the rest of the application.<br><br>If the launcher is listed in the configuration *and* the `modulepath` attribute is set to true, then the current newest version will be used. Otherwise the newest version at the time of the bootstrap startup will be located.
+3. **Launcher** &mdash; The hand-over to the business application, like the main method. The launcher may be in a different module of the rest of the application.
 
+## Advertising Providers
 
-All handlers are part of the `org.update4j.service` package. In order to make your handler discoverable, the module containing it should be in the module-path and be declared in the `module-info` as follows:
+All providers are part of the `org.update4j.service` package. In order to make your provider discoverable, they must be "advertised".
+
+### Providers Loaded in the Modulepath
+
+Advertising is done by adding the `provides` directive in its `module-info` file:
 
 ```java
 module hello.world {
@@ -202,27 +207,25 @@ module hello.world {
 }
 ```
 
-Delegate mode will be used when you start the framework with its main method, as follows:
+### Providers Loaded in the Classpath
 
-```shell
-$ java --module-path . --module org.update4j
-``` 
+Advertise the provider by adding a special "provider-configuration" file, located in `META-INF/services/` resource directory in the jar.
 
-Or in shorthand:
+The file should be named with the fully-qualified name of the service class, with no special extension. The contents of the file should be the fully-qualified name of the provider, each provider on a seperate line.
 
-```shell
-$ java -p . -m org.update4j
-``` 
+For instance:
 
-Or by calling any method from the `org.update4j.Bootstrap` class.
+`META-INF/services/org.update4j.UpdateHandler` should contain
 
-<br>
+```
+com.example.MyUpdateHandler
+```
 
-> &star; **Note:** If you wish not to use a delegate, you can just start your application with your own `main()`. See [Lifecycle](https://github.com/update4j/update4j/wiki/Documentation#lifecycle) about **Standard Mode**.
+Please refer to [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) for more details.
 
-<br>
+## Provider Versioning
 
-All services have a method `version()`. When there are more than one of a specific provider in the module-path, the one with the highest version will be loaded.
+All services have a method `version()`. When there are more than one of a specific provider in the classpath or modulepath, the one with the highest version will be loaded.
 To override the version, the delegate should be loaded as follows:
 
 
@@ -237,6 +240,55 @@ a.b.MyHandler not found between providers for org.update4j.service.LaunchHandler
 ```
 
 All class names should be written in *Canonical Class Name*, i.e. the string return when calling `clazz.getCanonicalName()`.
+
+There is no documented behaviour if 2 providers have the same version number which will be loaded.
+
+## Provider Discovery Timing
+
+Since the modulepath is static and the classpath not, they behave completely differently.
+
+Providers in the classpath are discovered whenever the service is needed. If the provider jar file was added to a running instance it will be discovered when next looks for.
+
+Providers in the modulepath are loaded when the application starts or when a new module layer is created:
+
+* `Delegate` & `UpdateHandler` &mdash; Are loaded in the bootstrap, so only providers that were available at bootstrap startup are seen. A restart is required to make newer visible.
+* `Launcher` &mdash; Is loaded in the new layer, therefore if a new version is available in the business application even if it wasn't there when the bootstrap started; they will be discovered.
+
+# Starting the Application
+
+You can start the application in any way you wish, there is no special requirements (other than making `java.xml.bind` discoverable via `--add-modules java.xml.bind` or by adding the JAXB dependency in the classpath or modulepath)
+
+Delegate mode will be used when you start the framework with its main method, as follows:
+
+```shell
+$ java --module-path . --module org.update4j
+``` 
+
+Or in shorthand:
+
+```shell
+$ java -p . -m org.update4j
+``` 
+
+You might also start it in the classpath:
+
+```shell
+$ java -cp * org.update4j.Bootstrap
+```
+
+Or mix them both (assume `classpath` and `modulepath` are dirctories):
+
+```shell
+$ java -cp classpath/* -p modulepath/ -m org.update4j
+```
+
+Or:
+
+```shell
+$ java -p modulepath/ -jar update4j.jar
+```
+
+You can also start them in delegate mode by calling any method from the `org.update4j.Bootstrap` class.
 
 # Properties
 
@@ -260,9 +312,42 @@ All required files are listed as a library. Valid attributes are:
 |path|Where the file should be downloaded on the client's machine.|
 |checksum|The Adler32 checksum of the file. Used to check if an existing file is outdated.|
 |size|The file size.
-|modulepath|Whether the file should be loaded on the business application module path. Non jar files must not declare this `true`. Some jar files might also not want to be loaded, such as files running in the bootstrap.|
+|classpath|Whether the file should be loaded on the business application's class path.|
+|modulepath|Whether the file should be loaded on the business application's module path. Non jar files must not declare this `true`|
 |comment|An optional string you may use to signal anything to an observer. E.g. it may say "restart" to signal that if this file was downloaded now, it requires a restart.|
 |signature|A Base64 string of the signature. Generated when a private key is supplied to the framework.|
+
+Additionally there are 3 child elements. All of them are ignored if the library is not loaded in the modulepath (`modulepath` above is not `true`)
+
+
+|Element|Meaning|
+|---|---|
+|addExports|Export packages to another module in the new module layer, even if it doesn't `export` them in the module descriptor. Equivalent to `--add-exports` on the boot layer.|
+|addOpens|Open packages to another module in the new module layer, even if it doesn't `open` them in the module descriptor. Equivalent to `--add-opens` on the boot layer.|
+|addReads|Add reading another module new module layer, even if it doesn't `require` them in the module descriptor. Equivalent to `--add-reads` on the boot layer.|
+
+
+## Classpath and Modulepath
+
+Using classpath or modulepath or even mixing them both together is fully supported.
+
+### Access Classpath in Modulepath
+
+All automatic modules have out-of-the-box access to files in the classpath. Explicit modules can't express a dependency on the unnamed module, use an automatic module as a bridge between the two.
+
+### Access Modulepath in Classpath
+
+The classpath cannot access the modulepath in the new module layer. The only way to gain access is with reflection using the `LaunchContext::getClassLoader` class loader:
+
+```java
+Class<?> clazz = Class.forName("my.package_in_a_module.ClassName", true, ctx.getClassLoader());
+```
+
+The classpath does have access to the whole bootstrap application, even on the modulepath, even without reflection.
+
+### Access Classpath and Modulepath in Bootstrap
+
+The bootstrap application does not have access to the classes added after a launch. You can access it via reflection in the same manner detailed above.
 
 # URI and Path
 
