@@ -241,13 +241,13 @@ a.b.MyHandler not found between providers for org.update4j.service.LaunchHandler
 
 All class names should be written in *Canonical Class Name*, i.e. the string return when calling `clazz.getCanonicalName()`.
 
-There is no documented behaviour if 2 providers have the same version number which will be loaded.
+There is no documented behaviour if 2 providers have the same version number, which of them will be loaded.
 
 ## Provider Discovery Timing
 
 Since the modulepath is static and the classpath not, they behave completely differently.
 
-Providers in the classpath are discovered whenever the service is needed. If the provider jar file was added to a running instance it will be discovered when next looks for.
+Providers in the classpath are discovered whenever the service is needed. If the provider jar file was added to a running instance it will be discovered when next looked for.
 
 Providers in the modulepath are loaded when the application starts or when a new module layer is created:
 
