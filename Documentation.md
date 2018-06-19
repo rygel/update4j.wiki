@@ -156,13 +156,23 @@ Configuration.Builder cb = Configuration
 
              // List this file, uri and path are same as filename
              // We use an object of type Library.Reference.Builder, so we build it on done
-             .library(Library.Reference.at(myFile1).build()) 
+             // Will be dynamically loaded on the modulepath
+             .library(Library.Reference.at(myFile1)
+                                       .modulepath()
+                                       .build()) 
 
              // Path will be same as uri
-             .library(Library.Reference.at(myFile2).uri(URI.create("file.zip")).build())
+             // Will be dynamically loaded on the classpath
+             .library(Library.Reference.at(myFile2)
+                                       .uri(URI.create("file.zip"))
+                                       .classpath().build())
 
              // Uri will be same as path
-             .library(Library.Reference.at(myFile3).path(Paths.get("app.jar")).build());
+             // Will not be loaded on any path, ideal for bootstrap dependencies
+             // that are loaded on JVM startup
+             .library(Library.Reference.at(myFile3)
+                                       .path(Paths.get("app.jar"))
+                                       .build());
 
       
 // Let's add all files from a directory
