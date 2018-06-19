@@ -183,7 +183,7 @@ Configuration config = cb.build();
 # Dealing with Providers
 In order to make your project as updatable as possible we leveraged Java's [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) mechanism which has been greatly improved in Java 9. There are 3 services you can provide. All providers are part of the `org.update4j.service` package. 
 
-1. **Delegate** &mdash; Easily lets you replace your bootstrap application when starting the framework in **Delegate Mode**. When you want to push a new version of the bootstrap, simply list it in the configuration. When the new version is located on the next bootstrap restart, the new version will be selected.
+1. **Delegate** &mdash; Easily lets you replace your bootstrap application when starting the framework in Delegate Mode. When you want to push a new version of the bootstrap, simply list it in the configuration. When the new version is located on the next bootstrap restart, the new version will be selected.
 
 2. **Update Handler** &mdash; Monitors the update life-cycle with callbacks for every state change.
 
@@ -329,7 +329,11 @@ Additionally there are 3 child elements. All of them are ignored if the library 
 
 ## Classpath and Modulepath
 
-Using classpath or modulepath or even mixing them both together is fully supported.
+Using classpath or modulepath or even mixing them both together is fully supported. You can specify whether a library should be loaded in the classpath or in the modulepath by setting the `classpath` and `modulepath` attributes respectively. If both attributes are set to `false`, or -- for this purpose -- not set at all, it will not be dynamically loaded when the business application is started.
+
+Libraries that are loaded on the boot layer, such as the bootstrap application and its dependencies, delegates and update handlers should **not** be added to either paths since they are already loaded by the JVM on application startup. Not doing so will result in 2 versions of same library where the bootstrap will use one and the business application will use the other.
+
+Launchers are safe to be loaded on either path.
 
 ### Access Classpath in Modulepath
 
