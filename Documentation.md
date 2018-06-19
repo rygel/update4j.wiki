@@ -329,9 +329,9 @@ Additionally there are 3 child elements. All of them are ignored if the library 
 
 ## Classpath and Modulepath
 
-Using classpath or modulepath or even mixing them both together is fully supported. You can specify whether a library should be loaded in the classpath or in the modulepath by setting the `classpath` and `modulepath` attributes respectively. If both attributes are set to `false`, or -- for this purpose -- not set at all, it will not be dynamically loaded when the business application is started.
+Using classpath or modulepath or even mixing them both together is fully supported. You can specify whether a library should be loaded in the classpath or in the modulepath by setting the `classpath` and `modulepath` attributes respectively. If both attributes are set to `false`, or -- for this purpose -- not set at all, it will not be (dynamically) loaded when the business application is started.
 
-Libraries that are loaded on the boot layer, such as the bootstrap application and its dependencies, delegates and update handlers should **not** be added to either paths since they are already loaded by the JVM on application startup. Not doing so will result in 2 versions of same library where the bootstrap will use one and the business application will use the other.
+Libraries that are loaded on the boot layer, such as the bootstrap application and its dependencies, delegates and update handlers should **not** be added to either path since they are already loaded by the JVM on application startup. Not doing so will result in 2 versions of same library where the bootstrap will use one and the business application will use the other.
 
 Launchers are safe to be loaded on either path.
 
