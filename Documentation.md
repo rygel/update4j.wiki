@@ -248,7 +248,7 @@ $ java --module-path . --module org.update4j --delegate=com.example.MyDelegate
 And for update handler and launcher you should list them in the configuration in the `<provider>` element. If you attempt to override, but the class could not be loaded, it falls back to the default behavior using the version. It will output a warning in the error stream:
 
 ```
-a.b.MyHandler not found between providers for org.update4j.service.LaunchHandler, using a.b.MyOtherHandler instead.
+a.b.MyLauncher not found between providers for org.update4j.service.Launcher, using a.b.MyOtherLauncher instead.
 ```
 
 All class names should be written in *Canonical Class Name*, i.e. the string return when calling `clazz.getCanonicalName()`.
