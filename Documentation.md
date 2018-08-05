@@ -302,6 +302,9 @@ $ java -p modulepath/ -jar update4j.jar
 
 You can also start them in delegate mode by calling any method from the `org.update4j.Bootstrap` class.
 
+> &star; **Important:** Libraries that are loaded dynamically, i.e. is marked either `classpath="true"` or `modulepath="true"` must **not** be loaded on the JVM boot classpath  or modulepath. Errors such as locked files and `ClassNotFoundException` will happen otherwise.
+
+
 # Properties
 
 You can list properties in the config similar to how you would in a maven POM file. You can then refer to them using the placeholder `${prop.key}`.
@@ -352,9 +355,13 @@ Please refer to: https://github.com/update4j/update4j/wiki/Documentation#classpa
 
 You can suppress this warning by adding a system property `suppress.warning.path` with value `true`.
 
-Libraries that are loaded on the boot layer, such as the bootstrap application and its dependencies, delegates and update handlers should **not** be added to either path since they are already loaded by the JVM on application startup. Not doing so will result in 2 versions of same library where the bootstrap will use one and the business application will use the other.
 
-Launchers are safe to be loaded on either path.
+
+> &star; **Important:** Libraries that are loaded dynamically, i.e. is marked either `classpath="true"` or `modulepath="true"` must **not** be loaded on the JVM boot classpath  or modulepath. Errors such as locked files and `ClassNotFoundException` will happen otherwise.
+>
+> Libraries that are loaded on the boot layer by the JVM, such as the bootstrap application and its dependencies, delegates and update handlers are not recommended be added to either path since they are already loaded by the JVM on application startup. Not doing so will result in 2 versions of same library where the bootstrap will use one and the business application will use the other.
+>
+> Launchers can loaded on either boot and dynamic paths, but not both at once.
 
 ### Access Classpath in Modulepath
 
