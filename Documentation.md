@@ -361,7 +361,7 @@ You can suppress this warning by adding a system property `suppress.warning.path
 
 Libraries that are loaded on the boot layer by the JVM, such as the bootstrap application and its dependencies, delegates and update handlers are not recommended be added to either path since they are already loaded by the JVM on application startup. Not doing so will result in 2 versions of same library where the bootstrap will use one and the business application will use the other.
 
-Launchers can loaded on either boot and dynamic paths, but not both at once.
+Launchers should be loaded dynamically.
 
 ### Access Classpath in Modulepath
 
