@@ -302,7 +302,7 @@ $ java -p modulepath/ -jar update4j.jar
 
 You can also start them in delegate mode by calling any method from the `org.update4j.Bootstrap` class.
 
-> &star; **Important:** Libraries that are loaded dynamically, i.e. is marked either `classpath="true"` or `modulepath="true"` must **not** be loaded on the JVM boot classpath  or modulepath. Errors such as locked files and `ClassNotFoundException` will happen otherwise.
+> &star; **Important:** Libraries that are loaded dynamically, i.e. is marked either `classpath="true"` or `modulepath="true"` must **not** be loaded on the JVM boot classpath  or modulepath. Errors such as locked files and `NoClassDefFoundError` will happen otherwise.
 
 
 # Properties
@@ -357,11 +357,11 @@ You can suppress this warning by adding a system property `suppress.warning.path
 
 
 
-> &star; **Important:** Libraries that are loaded dynamically, i.e. is marked either `classpath="true"` or `modulepath="true"` must **not** be loaded on the JVM boot classpath  or modulepath. Errors such as locked files and `ClassNotFoundException` will happen otherwise.
+> &star; **Important:** Libraries that are loaded dynamically, i.e. is marked either `classpath="true"` or `modulepath="true"` must **not** be loaded on the JVM boot classpath or modulepath. Errors such as locked files and `NoClassDefFoundError` will happen otherwise.
 
-Libraries that are loaded on the boot layer by the JVM, such as the bootstrap application and its dependencies, delegates and update handlers are not recommended be added to either path since they are already loaded by the JVM on application startup. Not doing so will result in 2 versions of same library where the bootstrap will use one and the business application will use the other.
+Files that are run in the bootstrap application, such as delegates, update handlers and its dependencies must be loaded by the JVM boot classpath or modulepath. Since these files get locked upon running the application these files are not normally updateable. Services (as `Delegate` and `UpdateHandler`) are updated by simply putting a newer version (with higher version number) in the boot classpath or modulepath.
 
-Launchers should be loaded dynamically.
+Launchers should be loaded dynamically, and must not be in the boot classpath.
 
 ### Access Classpath in Modulepath
 
