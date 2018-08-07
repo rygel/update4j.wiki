@@ -361,7 +361,7 @@ You can suppress this warning by adding a system property `suppress.warning.path
 
 Files that are run in the bootstrap application, such as delegates, update handlers and its dependencies must be loaded by the JVM boot classpath or modulepath. Since these files get locked upon running the application these files are not normally updateable. Services (as `Delegate` and `UpdateHandler`) are updated by simply putting a newer version (with higher version number) in the boot classpath or modulepath.
 
-Launchers should be loaded dynamically, and must not be in the boot classpath.
+Launchers should be loaded dynamically, and must not be in the boot classpath, otherwise it will not have full access to dynamically loaded classes unless you reflect with the context class-loader.
 
 ### Access Classpath in Modulepath
 
