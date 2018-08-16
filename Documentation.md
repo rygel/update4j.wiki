@@ -49,7 +49,7 @@ Once your bootstrap application is running (in either mode) you will normally do
 
 * **Update:** Using the configuration, the framework will locate your local files and check if they are synchronized by comparing the checksum of the file with the one declared in the config. In the event the system detects that updates should be performed it will download *only the files that requires an update*. You can also provide a public key and all downloads will be verified against the signature declared in the config.<br><br>You can optionally monitor the download progress by providing an `UpdateHandler`. By default all progress will be reported in the console.
 
-  > &star; **Note:** Showing the download progress in the console uses the backspace character `\b` which not might work as desired in your IDE's console. It should work in any terminal application, though.
+  > &star; **Note:** Showing the download progress in the console uses the backspace character `\b` which [might not work](https://bugs.eclipse.org/bugs/show_bug.cgi?id=76936) as desired in your IDE's console. It should work in any terminal application, though.
 
 * **Launch:** Using your already running bootstrap application, dynamically load your business application onto the running VM by extending the classpath, or using Java 9's [`ModuleLayer`](https://docs.oracle.com/javase/9/docs/api/java/lang/ModuleLayer.html) for modular jars -- depending in the configuration. This is effectively the handover from the bootstrap to your regular application.<br><br>Since there might be many versions of your application in the classpath or modulepath, and as you might want to start it in any possible way -- which is outside the scope of this framework -- you must provide a `Launcher` which accepts some information passed over from the bootstrap and starts your application. There is no default behavior, so failing to provide a launcher will fail the launch.
 
@@ -135,13 +135,20 @@ config.getResolvedProperty("prop.name");
 
 Creating new Configurations can be using one of the builder methods using fluent chaining:
 
+<sup>using Java 10's `var`</sup>
+
 ```java                                                                                                         
 PrivateKey key = ... // Load a private key        
                                                                     
-Configuration.Builder cb = Configuration
-             .withBase(URI.create("https://example.com/"),               
-		       Paths.get("/home/myapp/"))
-                         
+var cb = Configuration.builder()
+
+             // base URI from where to download, overridable in
+             // each individual file setting 
+             .baseUri("https://example.com/")  
+
+             // base path where to save on client machine, overridable in
+             // each individual file setting              
+	     .basePath("/home/myapp/")
              .signer(key) // used to sign the files
 
              // List this property
@@ -150,31 +157,24 @@ Configuration.Builder cb = Configuration
              // Automatically resolves system property
              .property("user.location", "${user.home}/myapp/");
 
-             // Don't list this property but use a placeholder when 
-             // a matching string has been found
-             .resolveSystemProperty("user.dir")
-
              // List this file, uri and path are same as filename
-             // We use an object of type Library.Reference.Builder, so we build
-             // it on done
+             // Read metadata from real file on dev machine
              // Will be dynamically loaded on the modulepath
-             .library(Library.Reference.at(myFile1)
-                                       .modulepath()
-                                       .build()) 
+             .file(FileMetadata.readFrom("myFile.jar")
+                       .modulepath()) 
 
              // Path will be same as uri
              // Will be dynamically loaded on the classpath
-             .library(Library.Reference.at(myFile2)
-                                       .uri(URI.create("file.zip"))
-                                       .classpath()
-                                       .build())
+             .file(FileMetadata.readFrom("myFile2.jar")
+                       .uri("file.zip")
+                       .classpath())
 
-             // Uri will be same as path
              // Will not be loaded on any path, ideal for bootstrap dependencies
+             // or non jar files
              // that are loaded on JVM startup
-             .library(Library.Reference.at(myFile3)
-                                       .path(Paths.get("app.jar"))
-                                       .build());
+             .file(FileMetatdata.readFrom("my-resource.png")
+                      .path("${user.location}/my-resource.png)
+                      .uri("https://example.com/pix/my-picture.png"));
 
       
 // Let's add all files from a directory
@@ -183,7 +183,7 @@ Path dir = Paths.get("target").toAbsolutePath();
 Files.walk(dir).forEach(path -> {
 
     if(Files.isRegularFile(path)) // ignore sub-directories
-        cb.library(Library.Reference.at(path).build());
+        cb.file(FileMetadata.readFrom(path));
 
 });
 
@@ -268,7 +268,7 @@ Providers in the modulepath are loaded when the application starts or when a new
 
 # Starting the Application
 
-You can start the application in any way you wish, there is no special requirements (other than making `java.xml.bind` discoverable via `--add-modules java.xml.bind` or by adding the JAXB dependency in the classpath or modulepath)
+You can start the application in any way you wish, there is no special requirements.
 
 Delegate mode will be used when you start the framework with its main method, as follows:
 
