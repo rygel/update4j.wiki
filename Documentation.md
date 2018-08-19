@@ -133,7 +133,7 @@ config.getLibraries();
 config.getResolvedProperty("prop.name");
 ```
 
-Creating new Configurations can be using one of the builder methods using fluent chaining:
+Creating new Configurations can be using one of the builder methods using fluent chaining (Will work on next release, meanwhile use old API):
 
 <sup>using Java 10's `var`</sup>
 
