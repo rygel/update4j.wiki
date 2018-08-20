@@ -21,12 +21,6 @@ your private key; it'll do the rest itself.
 
 When your download is complete (or even when you didn't do any updates at all) you can *dynamically* load the files listed in the configuration onto the Java Module System (or the classpath, if specified in the config) and will be readily be available to the rest of the application. (Please refer to Java 9's [`ModuleLayer`](https://docs.oracle.com/javase/9/docs/api/java/lang/ModuleLayer.html) for more details).
 
-<br>
-
-> &star; **Note:** This process uses standard open API, and doesn't depend on class loading implementations or reflection.
-
-<br>
-
 As a side feature you can run your application in single-instance mode. Think of your favorite text editor; double clicking a file when the editor is already running will just hand over that file to running instance.
 Using `SingleInstanceManager` operates exactly the same; if invoked on the first instance it will set up listeners. When you try to start it again these listeners will be notified and its command-line arguments well be passed over.
 
@@ -122,9 +116,9 @@ config.getTimestamp();
 
 
 /*
- * Get a list of all libraries listed in the config
+ * Get a list of all files listed in the config
  */
-config.getLibraries();
+config.getFiles();
 
 
 /*
@@ -133,7 +127,7 @@ config.getLibraries();
 config.getResolvedProperty("prop.name");
 ```
 
-Creating new Configurations can be using one of the builder methods using fluent chaining (Will work on next release, meanwhile use old API):
+Creating new Configurations can be using one of the builder methods using fluent chaining:
 
 <sup>using Java 10's `var`</sup>
 
@@ -173,19 +167,14 @@ var cb = Configuration.builder()
              // or non jar files
              // that are loaded on JVM startup
              .file(FileMetatdata.readFrom("my-resource.png")
-                      .path("${user.location}/my-resource.png)
+                      .path("${user.location}/my-resource.png")
                       .uri("https://example.com/pix/my-picture.png"));
 
-      
-// Let's add all files from a directory
-Path dir = Paths.get("target").toAbsolutePath();
-
-Files.walk(dir).forEach(path -> {
-
-    if(Files.isRegularFile(path)) // ignore sub-directories
-        cb.file(FileMetadata.readFrom(path));
-
-});
+             // adds the whole directory and marks all jar files with 'classpath'
+             // getSource() returns the path of the real file.
+             .files(FileMetadata.streamDirectory("target")
+                      .peek(r -> r.classpath(r.getSource().toString().endsWith(".jar"))));
+   
 
 // Once all settings are set, let's build it
 Configuration config = cb.build();
@@ -302,7 +291,7 @@ $ java -p modulepath/ -jar update4j.jar
 
 You can also start them in delegate mode by calling any method from the `org.update4j.Bootstrap` class.
 
-> &star; **Important:** Libraries that are loaded dynamically, i.e. is marked either `classpath="true"` or `modulepath="true"` must **not** be loaded on the JVM boot classpath  or modulepath. Errors such as locked files and `NoClassDefFoundError` will happen otherwise.
+> &star; **Important:** Files that are loaded dynamically, i.e. is marked either `classpath="true"` or `modulepath="true"` must **not** be loaded on the JVM boot classpath  or modulepath. Errors such as locked files and `NoClassDefFoundError` will happen otherwise.
 
 
 # Properties
@@ -317,9 +306,9 @@ If a property is not listed between the rest properties but still used with the 
 Properties might be OS specific, where a certain property has a certain value depending on the underlying system. OS specific properties will have precedence over properties with the same name but without OS specificity. 
 You may not list 2 properties with the same name *and* same OS (or no OS).
 
-# Libraries
+# Files
 
-All required files are listed as a library. Valid attributes are:
+All required files are listed as a files, with the corresponding object `FileMetadata`. Valid attributes are:
 
 |Attribute|Meaning|
 |---|---|
@@ -332,7 +321,7 @@ All required files are listed as a library. Valid attributes are:
 |comment|An optional string you may use to signal anything to an observer. E.g. it may say "restart" to signal that if this file was downloaded now, it requires a restart.|
 |signature|A Base64 string of the signature. Generated when a private key is supplied to the framework.|
 
-Additionally there are 3 child elements. All of them are ignored if the library is not loaded in the modulepath (`modulepath` above is not `true`)
+Additionally there are 3 child elements. All of them are ignored if the file is not loaded in the modulepath (`modulepath` above is not `true`)
 
 
 |Element|Meaning|
@@ -344,12 +333,12 @@ Additionally there are 3 child elements. All of them are ignored if the library 
 
 ## Classpath and Modulepath
 
-Using classpath or modulepath or even mixing them both together is fully supported. You can specify whether a library should be loaded in the classpath or in the modulepath by setting the `classpath` and `modulepath` attributes respectively. If both attributes are set to `false`, or -- for this purpose -- not set at all, it will not be (dynamically) loaded when the business application is started.
+Using classpath or modulepath or even mixing them both together is fully supported. You can specify whether a file should be loaded in the classpath or in the modulepath by setting the `classpath` and `modulepath` attributes respectively. If both attributes are set to `false`, or -- for this purpose -- not set at all, it will not be (dynamically) loaded when the business application is started.
 
-If you call `Configuration::launch` and there isn't at-least one library marked to be loaded on the classpath or modulepath, a warning will be emitted to stderr:
+If you call `Configuration::launch` and there isn't at-least one file marked to be loaded on the classpath or modulepath, a warning will be emitted to stderr:
 
 ```
-WARNING: No libraries were found that are set with 'classpath' or 'modulepath' to true; although perfectly valid it's rarely what you want.
+WARNING: No files were found that are set with 'classpath' or 'modulepath' to true; although perfectly valid it's rarely what you want.
 Please refer to: https://github.com/update4j/update4j/wiki/Documentation#classpath-and-modulepath
 ```
 
@@ -357,7 +346,7 @@ You can suppress this warning by adding a system property `suppress.warning.path
 
 
 
-> &star; **Important:** Libraries that are loaded dynamically, i.e. is marked either `classpath="true"` or `modulepath="true"` must **not** be loaded on the JVM boot classpath or modulepath. Errors such as locked files and `NoClassDefFoundError` will happen otherwise.
+> &star; **Important:** Files that are loaded dynamically, i.e. is marked either `classpath="true"` or `modulepath="true"` must **not** be loaded on the JVM boot classpath or modulepath. Errors such as locked files and `NoClassDefFoundError` will happen otherwise.
 
 Files that are run in the bootstrap application, such as delegates, update handlers and its dependencies must be loaded by the JVM boot classpath or modulepath. Since these files get locked upon running the application these files are not normally updateable. Services (as `Delegate` and `UpdateHandler`) are updated by simply putting a newer version (with higher version number) in the boot classpath or modulepath.
 
@@ -383,14 +372,14 @@ The bootstrap application does not have access to the classes added after a laun
 
 ## URI and Path
 
-All libraries must be referenced by a valid absolute URI, and an absolute file path must be given where it will be downloaded.
-If most of your files have the same base URI/path you may reference it in the `<base>` element. All relative locations will resolve against the base. You might still override the base by giving an absolute URI/path for the library.
+All files must be referenced by a valid absolute URI, and an absolute file path must be given where it will be downloaded.
+If most of your files have the same base URI/path you may reference it in the `<base>` element. All relative locations will resolve against the base. You might still override the base by giving an absolute URI/path for the file.
 
-If the base is specified, and the library has one of the two (only uri or path) specified, it will infer the other by either using the full path of the other - if it is relative to the base - or just the last part - if it is absolute.
+If the base is specified, and the file has one of the two (only uri or path) specified, it will infer the other by either using the full path of the other - if it is relative to the base - or just the last part - if it is absolute.
 
 <br>
 
-> &star; **Note:** If an OS specific library's URI or Path uses an OS specific property in the configuration file, `Configuration::read` will not be able to resolve these values on other operating systems. The `getUri()` and `getPath()` methods in `Library` will always return null in such cases.
+> &star; **Note:** If an OS specific file's URI or Path uses an OS specific property in the configuration file, `Configuration::read` will not be able to resolve these values on other operating systems. The `getUri()` and `getPath()` methods in `FileMetadata` will always return null in such cases.
 
 
 
