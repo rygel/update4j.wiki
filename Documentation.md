@@ -319,6 +319,7 @@ All required files are listed as a files, with the corresponding object `FileMet
 |classpath|Whether the file should be loaded on the business application's class path.|
 |modulepath|Whether the file should be loaded on the business application's module path. Non jar files must not declare this `true`|
 |comment|An optional string you may use to signal anything to an observer. E.g. it may say "restart" to signal that if this file was downloaded now, it requires a restart.|
+|ignoreBootConflict|Every jar file after download gets checked if its module name or package names already exists in the boot layer. In order to prevent accidental breakage among all clients it will reject the download (as once it's there you can't even start the JVM and no way to remotely fix this). If the new file was carefully placed so it won't get loaded onto the boot modulepath (i.e. only in the dynamic modulepath if marked with `modulepath="true"`) you may override it with this flag.<br>It might also be useful if a file has the `.jar` file extension and is not a real archive.|
 |signature|A Base64 string of the signature. Generated when a private key is supplied to the framework.|
 
 Additionally there are 3 child elements. All of them are ignored if the file is not loaded in the modulepath (`modulepath` above is not `true`)
