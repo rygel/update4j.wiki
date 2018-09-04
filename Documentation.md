@@ -30,7 +30,7 @@ Before you start to wrap around how everything comes together, first start out w
 
 Read on if you want to leverage the flexibility of this framework. Otherwise, skip all the way to the [example](https://github.com/update4j/update4j/wiki/Documentation#example).
 
-
+#### Creating a Bootstrap
 
 While grasping how everything comes together might be complex at first, it is its powerful flexibility that really counts. Once you understand the lifecycle, it should be pretty straightforward.
 
