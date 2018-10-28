@@ -13,3 +13,4 @@
 * [Files](https://github.com/update4j/update4j/wiki/Documentation#files)
   * [Classpath and Modulepath](https://github.com/update4j/update4j/wiki/Documentation#classpath-and-modulepath)
   * [URI and Path](https://github.com/update4j/update4j/wiki/Documentation#uri-and-path)
+* [Security](https://github.com/update4j/update4j/wiki/Documentation#security)
