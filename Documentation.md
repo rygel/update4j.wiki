@@ -371,7 +371,7 @@ If the base is specified, and the file has one of the two (only uri or path) spe
 
 
 
-## Security
+# Security
 
 **TODO**: This chapter is not yet complete, I'm currently too busy on something else to work on this. My apologies.
 
