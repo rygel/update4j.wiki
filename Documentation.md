@@ -220,7 +220,7 @@ The file should be named with the fully-qualified name of the service class, wit
 
 For instance:
 
-`META-INF/services/org.update4j.UpdateHandler` should contain
+`META-INF/services/org.update4j.service.UpdateHandler` should contain
 
 ```
 com.example.MyUpdateHandler
