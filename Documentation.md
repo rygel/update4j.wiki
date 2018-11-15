@@ -60,7 +60,7 @@ Once your bootstrap application is running (in either mode) you will normally do
 
 ### Example Configuration
 
-[Here](http://docs.update4j.org/wiki/documentation/config.xml) in an example of a perfectly valid configuration with dummy URLs and locations; read the inline comments.
+[Here](http://docs.update4j.org/wiki/documentation/config.xml) in an example of a perfectly valid configuration with dummy URLs and locations; read the inline comments. You might also check out the [Javadoc](http://docs.update4j.org/javadoc/update4j/org/update4j/Configuration.html) on how to create configurations.
 
 
 ### Example Configuration Usage
@@ -373,5 +373,107 @@ If the base is specified, and the file has one of the two (only uri or path) spe
 
 # Security
 
-**TODO**: This chapter is not yet complete, I'm currently too busy on something else to work on this. My apologies.
+For maximum security you can sign files in the config and also the config itself.
+
+When you sign the files and pass a public key to the `update()` method it will verify newly downloaded files against the key. It will not check local files.
+
+When the configuration itself is signed and you read it with the `Configuration.read(Reader, PublicKey)` method, it will verify the contents inside the `<configuration>` block has not changed. The `timestamp` and the `signature` fields and not verified. It will ony verify for *significant* changes, namely, anything that changes how the resulting config object will load. Whitespaces, attribute and element ordering are insignificant. List elements order (as `<file>` and `<property>`) are significant, as they change how properties are resolved and which file is downloaded first.
+
+When using the default bootstrap, passing the `--cert` option will verify both of the about.
+
+### Signing
+
+There are 2 ways to sign: Using the Builder API, or syncing.
+
+The Builder API has the method `signer()`; passing a private key will sign both the files and the configuration itself.
+
+Calling `Configuration::sync` with a private key will update the currently listed files' size, checksum, and signature. It will also re-sign the configuration.
+
+ 
+
+# Integration with JLink
+
+The `jlink` command is a very handy tool to create smaller Java images for production. By default, jlink bakes the required modules and its dependencies into the image and cannot be updated by update4j. With a little work, we can hand modify the image and get the required results.
+
+
+### Create the image
+
+To create an image, run this command:
+
+```shell
+jlink --module-path . --add-modules java.se  --output image --compress=2
+```
+
+You will get a new directory `image` with the substructure:
+
+```
+image
+  |- bin
+  |- conf
+  |- include
+  |- legal
+  |- lib
+  |- release
+```
+
+Create directories to match this structure:
+
+```
+image
+  |- app
+      |- business
+      |- classpath
+      |- modulepath
+      |- update4j	
+```
+
+### Launcher script
+
+Under the `app` directory create a shell script:
+
+**Windows**
+```shell
+@echo off
+
+set VM_OPTIONS= -p ../app/update4j/update4j-<version>.jar;../app/modulepath -cp ../app/classpath
+
+set APP_ARGS=
+
+"../bin/java" %VM_OPTIONS% -m org.update4j/org.update4j.Bootstrap %APP_ARGS% %*
+```
+
+**UNIX**
+
+```shell
+#!/bin/sh
+
+VM_OPTIONS= -p ../app/update4j/update4j-<version>.jar:../app/modulepath -cp ../app/classpath
+
+APP_ARGS=
+
+../bin/java $VM_OPTIONS -m org.update4j/org.update4j.Bootstrap $APP_ARGS $@
+```
+
+Drop the update4j module into the `update4j` directory and replace the `<version>` in above scripts with the actual filename.
+
+<br>
+
+> &star; **Note:** Since we generally want to be able to push any type of update that may depend on system modules even those you do not currently use, we include the whole `java.se` module in the image.<br><br>If you really want to create smaller images and you know you will never depend on certain modules you may list those you want to include manually. In that case you **cannot** start update4j in the modulepath, since it expresses a dependency to `java.se`. You can modify the script to include `../app/update4j/update4j-<version>.jar` under `-cp` instead of `-p`. 
+
+<br>
+
+
+The `classpath` and `modulepath` directories are reserved for bootstrap dependencies *only*. All business app dependencies should reside in the `business` directory. **Do not** add `business` to the script, they should be loaded dynamically.
+
+<br>
+
+> &star; **Note:** On Windows, you can create an exe file that wraps around a script. Check out [Bat to Exe Converter](http://www.f2ko.de/en/b2e.php).
+
+<br>
+
+### Updating update4j itself
+
+Updating the framework itself is very easy: Add the new update4j file to the config file and let it download to the `update4j` directory. Include the script itself in the config and simply change the `<version>` to the new version. Once both of these files are updated, next launch will only point to the new version.
+
+
 
