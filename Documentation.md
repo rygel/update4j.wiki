@@ -401,7 +401,7 @@ The `jlink` command is a very handy tool to create smaller Java images for produ
 To create an image, run this command:
 
 ```shell
-jlink --module-path . --add-modules java.se  --output image --compress=2
+jlink --add-modules java.se  --output image --compress=2
 ```
 
 You will get a new directory `image` with the substructure:
