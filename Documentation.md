@@ -435,7 +435,7 @@ Under the `app` directory create a shell script:
 ```shell
 @echo off
 
-set VM_OPTIONS= -p ../app/update4j/update4j-<version>.jar;../app/modulepath -cp ../app/classpath
+set VM_OPTIONS= -p ../app/update4j/update4j-<version>.jar;../app/modulepath -cp ../app/classpath/*
 
 set APP_ARGS=
 
@@ -447,7 +447,7 @@ set APP_ARGS=
 ```shell
 #!/bin/sh
 
-VM_OPTIONS= -p ../app/update4j/update4j-<version>.jar:../app/modulepath -cp ../app/classpath
+VM_OPTIONS= -p ../app/update4j/update4j-<version>.jar:../app/modulepath -cp ../app/classpath/*
 
 APP_ARGS=
 
