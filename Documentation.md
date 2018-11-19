@@ -360,7 +360,7 @@ The bootstrap application does not have access to the classes added after a laun
 
 ## URI and Path
 
-All files must be referenced by a valid absolute URI and absoltue path. The URI will be used to locate the remote file and download it when it updates. The path it used to point to the local location where the file should be downloaded to.
+All files must be referenced by a valid absolute URI and absolute path. The URI will be used to locate the remote file and download it when it updates. The path is used to point to the local location where the file should be downloaded to.
 If most of your files have the same base URI/path you may reference it in the `<base>` element. All relative locations will resolve against the base. You might still override the base by giving an absolute URI/path for the file.
 
 If the base is specified, and the file has one of the two (only uri or path) specified, it will infer the other by either using the full path of the other - if it is relative to the base - or just the last part - if it is absolute.
@@ -377,9 +377,9 @@ For maximum security you can sign files in the config and also the config itself
 
 When you sign the files and pass a public key to the `update()` method it will verify newly downloaded files against the key. It will not check local files.
 
-When the configuration itself is signed and you read it with the `Configuration.read(Reader, PublicKey)` method, it will verify the contents inside the `<configuration>` block has not changed. The `timestamp` and the `signature` fields and not verified. It will ony verify for *significant* changes, namely, anything that changes how the resulting config object will load. Whitespaces, attribute and element ordering are insignificant. List elements order (as `<file>` and `<property>`) are significant, as they change how properties are resolved and which file is downloaded first.
+When the configuration itself is signed and you read it with the `Configuration.read(Reader, PublicKey)` method, it will verify that the contents inside the `<configuration>` block has not changed. The `timestamp` and the `signature` fields are not verified. It will only verify for *significant* changes, namely, anything that changes how the resulting config object will load. Whitespaces, attribute and element ordering are insignificant. List elements order (as `<file>` and `<property>`) are significant, as they change how properties are resolved and which file is downloaded first.
 
-When using the default bootstrap, passing the `--cert` option will verify both of the about.
+When using the default bootstrap, passing the `--cert` option will verify both of the above.
 
 ### Signing
 
@@ -434,9 +434,9 @@ Under the `app` directory create a shell script:
 **Windows**
 ```shell
 @echo off
+cd %~dp0
 
-set VM_OPTIONS= -p ../app/update4j/update4j-<version>.jar;../app/modulepath -cp ../app/classpath/*
-
+set VM_OPTIONS=-p ../app/update4j/update4j-<version>.jar;../app/modulepath -cp ../app/classpath/*
 set APP_ARGS=
 
 "../bin/java" %VM_OPTIONS% -m org.update4j/org.update4j.Bootstrap %APP_ARGS% %*
@@ -446,9 +446,9 @@ set APP_ARGS=
 
 ```shell
 #!/bin/sh
+cd `dirname $0`
 
-VM_OPTIONS= -p ../app/update4j/update4j-<version>.jar:../app/modulepath -cp ../app/classpath/*
-
+VM_OPTIONS="-p ../app/update4j/update4j-<version>.jar:../app/modulepath -cp ../app/classpath/*"
 APP_ARGS=
 
 ../bin/java $VM_OPTIONS -m org.update4j/org.update4j.Bootstrap $APP_ARGS $@
@@ -476,6 +476,8 @@ The `classpath` and `modulepath` directories are reserved for bootstrap dependen
 ### Updating update4j itself
 
 Updating the framework itself is very easy: Add the new update4j file to the config file and let it download to the `update4j` directory. Include the script itself in the config and simply change the `<version>` to the new version. Once both of these files are updated, next launch will only point to the new version.
+
+You can also use this idea to prevent old bootstrap jars from needlessly be loaded on the JVM.
 
 
 
