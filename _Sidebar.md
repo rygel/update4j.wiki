@@ -9,7 +9,7 @@
   * [Advertising Providers](https://github.com/update4j/update4j/wiki/Documentation#advertising-providers)
   * [Provider Versioning](https://github.com/update4j/update4j/wiki/Documentation#provider-versioning)
 * [Starting the Application](https://github.com/update4j/update4j/wiki/Documentation#starting-the-application)
-* [Properies](https://github.com/update4j/update4j/wiki/Documentation#properties)
+* [Properties](https://github.com/update4j/update4j/wiki/Documentation#properties)
 * [Files](https://github.com/update4j/update4j/wiki/Documentation#files)
   * [Classpath and Modulepath](https://github.com/update4j/update4j/wiki/Documentation#classpath-and-modulepath)
   * [URI and Path](https://github.com/update4j/update4j/wiki/Documentation#uri-and-path)
