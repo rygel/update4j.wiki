@@ -469,7 +469,7 @@ The `classpath` and `modulepath` directories are reserved for bootstrap dependen
 
 <br>
 
-> &star; **Note:** On Windows, you can create an exe file that wraps around a script. Check out [Bat to Exe Converter](http://www.f2ko.de/en/b2e.php).
+> &star; **Note:** On Windows, you can create an exe file that wraps around a script. Check out [Bat to Exe Converter](https://download.cnet.com/Bat-To-Exe-Converter-Portable/3000-2069_4-10555897.html).
 
 <br>
 
