@@ -186,6 +186,7 @@ Configuration config = cb.build();
 
 
 # Dealing with Providers
+
 In order to make your project as updatable as possible we leveraged Java's [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) mechanism which has been greatly improved in Java 9. Once you want to leave the defaults universe, there are 3 services you can provide. All providers are part of the `org.update4j.service` package. 
 
 1. **Delegate** &mdash; Easily lets you replace your bootstrap application when starting the framework in Delegate Mode. When you want to push a new version of the bootstrap, simply list it in the configuration. When the new version is located on the next bootstrap restart, the new version will be selected.
@@ -193,6 +194,16 @@ In order to make your project as updatable as possible we leveraged Java's [`Ser
 2. **Update Handler** &mdash; Monitors the update life-cycle with callbacks for every state change.
 
 3. **Launcher** &mdash; The hand-over to the business application, like the main method.
+
+<br>
+
+> &star; **Important:** _Never ever_ reuse the same package name when releasing newer providers when the old provider is still available in the boot classpath or modulepath (&mdash; this essentially excludes `Launcher`'s, since they are loaded dynamically and will only load those listed in the config). For modules this will just fail as the JVM doesn't allow split packages. For the classpath, doing so is looking for trouble; jar shadowing will cause inconsistent and hard to debug errors.
+>
+> The same is with module names, reusing an existing module name where the old is still available to the boot module path will just fail.
+>
+> As a piece of advice, consider appending a version number to the package/module name, so `com.example` becomes `com.example.v1`.
+
+<br>
 
 ## Advertising Providers
 
@@ -250,14 +261,10 @@ There is no documented behaviour if 2 providers have the same version number, wh
 
 ## Provider Discovery Timing
 
-Since the modulepath is static and the classpath not, they behave completely differently.
-
-Providers in the classpath are discovered whenever the service is needed. If the provider jar file was added to a running instance it will be discovered when next looked for.
-
-Providers in the modulepath are loaded when the application starts or when a new module layer is created:
+Different services behave differently when they are available to the application once downloaded:
 
 * `Delegate` & `UpdateHandler` &mdash; Are loaded in the bootstrap, so only providers that were available at bootstrap startup are seen. A restart is required to make newer visible.
-* `Launcher` &mdash; Is (read: should generally be) loaded in the new layer, therefore if a new version is available in the business application even if it wasn't there when the bootstrap started; they will be discovered.
+* `Launcher` &mdash; Is (read: should generally be) loaded in the dynamic path, therefore if a new version is available in the business application even if it wasn't there when the bootstrap started; they will be discovered.
 
 # Starting the Application
 
