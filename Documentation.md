@@ -197,11 +197,15 @@ In order to make your project as updatable as possible we leveraged Java's [`Ser
 
 <br>
 
-> &star; **Important:** _Never ever_ reuse the same package name when releasing newer providers when the old provider is still available in the boot classpath or modulepath (&mdash; this essentially excludes `Launcher`'s, since they are loaded dynamically and will only load those listed in the config). For modules this will just fail as the JVM doesn't allow split packages. For the classpath, doing so is looking for trouble; jar shadowing will cause inconsistent and hard to debug errors.
->
+> &star; **Important:** _Never ever_ reuse the same package name for newer providers and its dependencies when the old provider is still available in the boot classpath or modulepath (&mdash; this essentially excludes `Launcher`'s, since they are loaded dynamically and will only load those listed in the config). For modules this will just fail as the JVM doesn't allow split packages. For the classpath, doing so is looking for trouble; jar shadowing will cause inconsistent and hard to debug errors.<br>
 > The same is with module names, reusing an existing module name where the old is still available to the boot module path will just fail.
 >
 > As a piece of advice, consider appending a version number to the package/module name, so `com.example` becomes `com.example.v1`.
+>
+> If you really want to keep the same package names or you use 3rd party dependencies in the bootstrap and you don't have control of the naming, there are 2 solutions to circumvent this:
+>
+> 1. [Bootstrap stacking](https://github.com/update4j/update4j/wiki/Demo-Application#whats-happening). This way &mdash; not only can you keep the package/module names &mdash; you can even overwrite the old bootstrap (use the same *filename*). You won't have to deal with service versioning anymore too.
+> 2. Using a [launcher script](https://github.com/update4j/update4j/wiki/Documentation#updating-update4j-itself) (and update it when needed by listing it in the config), to gain fine grained control what get's loaded, and what is out of the JVM's reach.
 
 <br>
 
