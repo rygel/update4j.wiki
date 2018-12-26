@@ -18,7 +18,7 @@ Version 1.4.0 will now try to load the class even if it was not registered as a 
 
 ### 3. Changes in `--delegate` switch
 
-The `--delegate` switch now must be the first argument followed by the class name. The `--delegate` and class names will then be stripped from the argument list before being forwarded to the delegate.
+The `--delegate` switch now  **must be the first argument** in the args list followed by the class name. The `--delegate` and class names will then be stripped from the argument list before being forwarded to the delegate.
 
 ### 4. Removal of many `getXxxProperty()`
 
