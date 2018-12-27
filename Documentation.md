@@ -60,7 +60,7 @@ Once your bootstrap application is running (in either mode) you will normally do
 
 ### Example Configuration
 
-[Here](http://docs.update4j.org/wiki/documentation/config.xml) in an example of a perfectly valid configuration with dummy URLs and locations; read the inline comments. You might also check out the [Javadoc](http://docs.update4j.org/javadoc/update4j/org/update4j/Configuration.html) on how to create configurations.
+[Here](http://docs.update4j.org/wiki/documentation/config.xml) in an example of a perfectly valid configuration with dummy URLs and locations; read the inline comments. You might also check out the [Javadoc](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/Configuration.html) on how to create configurations.
 
 
 ### Example Configuration Usage
