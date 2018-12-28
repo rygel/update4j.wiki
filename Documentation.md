@@ -60,7 +60,7 @@ Once your bootstrap application is running (in either mode) you will normally do
 
 ### Example Configuration
 
-[Here](http://docs.update4j.org/wiki/documentation/config.xml) in an example of a perfectly valid configuration with dummy URLs and locations; read the inline comments. You might also check out the [Javadoc](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/Configuration.html) on how to create configurations.
+[Here](http://docs.update4j.org/wiki/documentation/config.xml) in an example of a perfectly valid configuration with dummy URLs and locations; read the inline comments. Refer to the 2 configurations linked in the [demo app](https://github.com/update4j/update4j/wiki/Demo-Application) for real working configs. You might also check out the [Javadoc](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/Configuration.html) on how to create configurations.
 
 
 ### Example Configuration Usage
@@ -244,6 +244,9 @@ com.example.MyUpdateHandler
 Please refer to [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) for more details.
 
 ## Provider Versioning
+
+
+> _Outdated as of version 1.4.0, currently working on new draft._
 
 All services have a method `version()`. When there are more than one of a specific provider in the classpath or modulepath, the one with the highest version will be loaded.
 To override the version, the delegate should be loaded as follows:
