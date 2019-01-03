@@ -2,7 +2,7 @@ Update4j version 1.4.0 bought us a few new features and breaking changes. This d
 
 ### 1. Dependency Injection
 
-I order to decouple the bootstrap and business application, 1.4.0 introduces a dependency injection framework. Read how to use it in the [JavaDoc](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/inject/Injectable.html). To complement this newly added feature, we decided to remove the old way of communication:
+In order to decouple the bootstrap and business application, 1.4.0 introduces a dependency injection framework. Read how to use it in the [JavaDoc](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/inject/Injectable.html). To complement this newly added feature, we decided to remove the old way of communication:
 
 * You can no longer pass a `List<String>` to `Configuration.update()`.
 * `LaunchContext.getArgs()` has been removed.
