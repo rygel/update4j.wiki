@@ -27,7 +27,7 @@ Version 1.4.0 removed many confusing and counter-productive property getters, le
 ```java
 public List<Property> getProperties()
 
-public List<Property> getProperty(String key)
+public List<Property> getProperties(String key)
 
 public Map<String, String> getResolvedProperties()
 
