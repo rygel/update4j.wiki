@@ -185,15 +185,17 @@ Configuration config = cb.build();
 ```
 
 
+
+
 # Dealing with Providers
 
-In order to make your project as updatable as possible we leveraged Java's [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) mechanism which has been greatly improved in Java 9. Once you want to leave the defaults universe, there are 3 services you can provide. All providers are part of the `org.update4j.service` package. 
+In order to make the framework as flexible as possible and allow updating every component it was designed with a pluggable interface using the service/provider architecture. Once you want to leave the defaults universe, there are 3 services you can provide. All providers are part of the `org.update4j.service` package. 
 
-1. **Delegate** &mdash; Easily lets you replace your bootstrap application when starting the framework in Delegate Mode. When you want to push a new version of the bootstrap, simply list it in the configuration. When the new version is located on the next bootstrap restart, the new version will be selected.
+1. **Delegate** &mdash; The boostrap app's main method when using delegate mode.
 
-2. **Update Handler** &mdash; Monitors the update life-cycle with callbacks for every state change.
+2. **Update Handler** &mdash; Configure and monitor the update life-cycle with callbacks for every state change.
 
-3. **Launcher** &mdash; The hand-over to the business application, like the main method.
+3. **Launcher** &mdash; The hand-over to the business application, i.e. the business app's main method.
 
 <br>
 
@@ -209,9 +211,17 @@ In order to make your project as updatable as possible we leveraged Java's [`Ser
 
 <br>
 
-## Advertising Providers
+There are 3 ways you can point the framework to your desired provider:
 
-In order to make your provider discoverable, they must be "advertised".
+## 1. Explicit provider instance
+
+[`Bootstrap.start(Delegate)`](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/Bootstrap.html#start(org.update4j.service.Delegate)), [`Configuration.update(UpdateHandler)`](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/Configuration.html#update(org.update4j.service.UpdateHandler)) and [`Configuration.launch(Launcher)`](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/Configuration.html#launch(org.update4j.service.Launcher)) all have special overloads to consume an explicit instance. No special configuration required, it will just work.
+
+## 2. ServiceLoader interface with versioning
+
+Instead of hardcoding the provider (which means you have to update the caller method too when a new provider should be used) you can use use the [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) mechanism which has been greatly improved in Java 9. When more than one provider for a given service is present in the classpath or modulepath, the framework will choose the provider with the highest [`Service.version()`](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/service/Service.html#version()) number.
+
+In order to make your provider discoverable, they must be "advertised":
 
 ### Providers Loaded in the Modulepath
 
@@ -243,35 +253,31 @@ com.example.MyUpdateHandler
 
 Please refer to [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) for more details.
 
-## Provider Versioning
-
-
-> _Outdated as of version 1.4.0, currently working on new draft._
-
-All services have a method `version()`. When there are more than one of a specific provider in the classpath or modulepath, the one with the highest version will be loaded.
-To override the version, the delegate should be loaded as follows:
-
-
-```shell
-$ java --module-path . --module org.update4j --delegate=com.example.MyDelegate
-``` 
-
-And for update handler and launcher you should list them in the configuration in the `<provider>` element. If you attempt to override, but the class could not be loaded, it falls back to the default behavior using the version. It will output a warning in the error stream:
-
-```
-a.b.MyLauncher not found between providers for org.update4j.service.Launcher, using a.b.MyOtherLauncher instead.
-```
-
-All class names should be written in *Canonical Class Name*, i.e. the string return when calling `clazz.getCanonicalName()`.
-
-There is no documented behaviour if 2 providers have the same version number, which of them will be loaded.
-
-## Provider Discovery Timing
+### Provider Discovery Timing
 
 Different services behave differently when they are available to the application once downloaded:
 
 * `Delegate` & `UpdateHandler` &mdash; Are loaded in the bootstrap, so only providers that were available at bootstrap startup are seen. A restart is required to make newer visible.
 * `Launcher` &mdash; Is (read: should generally be) loaded in the dynamic path, therefore if a new version is available in the business application even if it wasn't there when the bootstrap started; they will be discovered.
+
+## 3. Provider class name
+
+Instead of depending on versioning, you may express the provider class name to be loaded. For delegates, pass the delegate class name as follows:
+
+```shell
+$ java --module-path . --module org.update4j --delegate com.example.MyDelegate
+``` 
+
+`--delegate` **must** be the first argument immediately followed by the delegate class name.
+
+And for update handler and launcher you should list them in the configuration in the `<provider>` element.
+
+For modules, in order to make the provider class visible to the framework and add the module to module-graph, use the `provides` directive as [above](https://github.com/update4j/update4j/wiki/Documentation#providers-loaded-in-the-modulepath). You could also use `exports` or `opens` to make it reflectively visible to update4j, but you would still need to use the `--add-modules` flag to resolve your module to the module-graph, since there isn't a module that explicitly requires it; `provides` solves this. 
+
+
+All class names should be written in *Binary Class Name*, i.e. nested classes should use the `$` sign.
+
+
 
 # Starting the Application
 
