@@ -418,6 +418,7 @@ The `jlink` command is a very handy tool to create smaller Java images for produ
 
 ### Create the image
 
+
 To create an image, run this command:
 
 ```shell
@@ -480,9 +481,11 @@ For applications running in standard mode change the `-m org.update4j/org.update
 
 <br>
 
+> _Important: This is going to change in the next release. We dropped the `requires java.se`._
+>
 > &star; **Note:** Since we generally want to be able to push any type of update that may depend on system modules even those you do not currently use, we include the whole `java.se` module in the image.
 >
-> If you really want to create smaller images and you know you will never depend on certain modules you may list those you want to include manually. In that case you **cannot** start update4j in the modulepath, since it expresses a dependency to `java.se`. You can modify the script to include `../app/update4j/update4j-<version>.jar` under `-cp` instead of `-p` and remove `-m org.update4j/`.<br> The framework at a minimum really depends on `java.base` and `java.xml` only. 
+> If you really want to create smaller images and you know you will never depend on certain modules you may list those you want to include manually. In that case you **cannot** start update4j in the modulepath, since it expresses a dependency to `java.se`. You can modify the script to include `../app/update4j/update4j-<version>.jar` under `-cp` instead of `-p` and remove `-m org.update4j/`.<br> The framework at a minimum really depends on `java.xml` only. 
 >
 > Files marked with `modulepath` will still be dynamically loaded on the modulepath, regardless how the framework was started.
 
