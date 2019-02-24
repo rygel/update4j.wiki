@@ -415,6 +415,10 @@ Calling `Configuration::sync` with a private key will update the currently liste
 
 The `jlink` command is a very handy tool to create smaller Java images for production. By default, jlink bakes the required modules and its dependencies into the image and cannot be updated by update4j. With a little work, we can hand modify the image and get the required results.
 
+Our goal is to create a minimal image of just system modules that are inherently non-updatable. We want to include __all__ system modules we will ever want to use in the lifetime of the business app. If you ever depend on a system module that is not present in the image the only choice will be to redistribute a new image (but nothing keeps you from using update4j itself to do that, hidden from any user interaction). 
+
+`java.xml` is the only system module required by update4j, so this should always be included.
+
 
 ### Create the image
 
@@ -422,8 +426,10 @@ The `jlink` command is a very handy tool to create smaller Java images for produ
 To create an image, run this command:
 
 ```shell
-jlink --add-modules java.se  --output image --compress=2
+jlink --add-modules java.xml,any.sys,mod.you.will,ever.need  --output image --compress=2
 ```
+
+Where `any.sys`,`mod.you.will` and `ever.need` should be replaced with real system modules.
 
 You will get a new directory `image` with the substructure:
 
@@ -478,18 +484,6 @@ APP_ARGS=
 Drop the update4j module into the `update4j` directory and replace the `<version>` in above scripts with the actual filename.
 
 For applications running in standard mode change the `-m org.update4j/org.update4j.Bootstrap` with the appropriate `module/mainClass`
-
-<br>
-
-> _Important: This is going to change in the next release. We dropped the `requires java.se`._
->
-> &star; **Note:** Since we generally want to be able to push any type of update that may depend on system modules even those you do not currently use, we include the whole `java.se` module in the image.
->
-> If you really want to create smaller images and you know you will never depend on certain modules you may list those you want to include manually. In that case you **cannot** start update4j in the modulepath, since it expresses a dependency to `java.se`. You can modify the script to include `../app/update4j/update4j-<version>.jar` under `-cp` instead of `-p` and remove `-m org.update4j/`.<br> The framework at a minimum really depends on `java.xml` only. 
->
-> Files marked with `modulepath` will still be dynamically loaded on the modulepath, regardless how the framework was started.
-
-<br>
 
 
 The `classpath` and `modulepath` directories are reserved for bootstrap dependencies *only*. All business app dependencies should reside in the `business` directory. **Do not** add `business` to the script, they should be loaded dynamically.
