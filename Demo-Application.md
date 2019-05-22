@@ -1,6 +1,3 @@
->*The demo does not run properly on JDK 12 due to issues with the JFoeniX library. Stay up-to-date with our effort to migrate on [#67](https://github.com/update4j/update4j/issues/67).*
-
-
 To run the demo app, first [download](https://search.maven.org/search?q=org.update4j) the latest version of update4j, then run this command:
 
 ```shell
