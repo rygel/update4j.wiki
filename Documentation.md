@@ -108,9 +108,24 @@ config.updateTemp(tempDir);
 config.launch();
 
 /*
- * Launches the business application and pass the list as arguments
+ * Launches the business application and pass the values to fields:
+ *
+ *      @InjectTarget
+ *      List<String> commandLineArgs;
+ *
+ *      @InjectTarget
+ *      int version;
+ *
+ *  in the business application.
  */
-config.launch(List.of("a","b","c"));
+var inject = new Injectable() {
+    @InjectSource(target="commandLineArgs")
+    List<String> args = List.of("a","b","c");
+
+    @InjectSource
+    int version = 1;
+};
+config.launch(inject);
 
 
 /*
