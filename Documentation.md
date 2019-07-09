@@ -195,8 +195,8 @@ var cb = Configuration.builder()
                                .classpath())
 
              // Will not be loaded on any path, ideal for bootstrap dependencies
+             // that are loaded on JVM startup,
              // or non jar files
-             // that are loaded on JVM startup
              .file(FileMetatdata.readFrom("my-resource.png")
                                 .path("${user.location}/my-resource.png")
                                 .uri("https://example.com/pix/my-picture.png"));
