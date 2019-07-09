@@ -116,7 +116,9 @@ config.launch();
  *      @InjectTarget
  *      int version;
  *
- *  in the business application.
+ *  in the business application, and invoke 2 methods after inject
+ *  was complete (will also call @PostInject methods in Launcher if defined,
+ *  which might optionally accept the bootstrap class as first argument).
  */
 var inject = new Injectable() {
     @InjectSource(target="commandLineArgs")
@@ -124,6 +126,16 @@ var inject = new Injectable() {
 
     @InjectSource
     int version = 1;
+
+    @PostInject
+    private void callMe() {
+        System.out.println("Called method in injectable source");
+    }
+
+    @PostInject
+    private void getLauncherInstance(MyLauncher launcher) {
+        System.out.println("Launching: " + launcher.getSimpleName());
+    }
 };
 config.launch(inject);
 
