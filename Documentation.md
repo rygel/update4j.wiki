@@ -462,23 +462,23 @@ You will get a new directory `image` with the substructure:
 
 ```
 image
-  |- bin
-  |- conf
-  |- include
-  |- legal
-  |- lib
-  |- release
+  ├── bin
+  ├── conf
+  ├── include
+  ├── legal
+  ├── lib
+  └── release
 ```
 
 Create directories to match this structure:
 
 ```
 image
-  |- app
-      |- business
-      |- classpath
-      |- modulepath
-      |- update4j	
+  └── app
+      ├── business
+      ├── classpath
+      ├── modulepath
+      └── update4j	
 ```
 
 ### Launcher script
