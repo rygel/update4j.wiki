@@ -1,5 +1,4 @@
 * [Overview](https://github.com/update4j/update4j/wiki/Documentation#overview)
-  * [Goal](https://github.com/update4j/update4j/wiki/Documentation#goal)
   * [Features](https://github.com/update4j/update4j/wiki/Documentation#features)
   * [Lifecycle](https://github.com/update4j/update4j/wiki/Documentation#lifecycle)
 * [Example](https://github.com/update4j/update4j/wiki/Documentation#example)
