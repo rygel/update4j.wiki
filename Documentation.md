@@ -5,7 +5,10 @@ The update4j project makes it very easy to push new versions of your software to
 All you need is a special file called the "configuration", which the framework checks against for possible updates. This
 the file should be available on a remote location where applications can access (possibly under authenticated API).
 
+In simplest terms, update4j is more library [you call the 3rd party code] than framework [your code gets called by 3rd party]. Or better, it's a DIY framework library where you can build your own lifecycle of the update application.
+
 ### Features
+
 Whenever you wish to release an update, all you need is publish a new version of the configuration and the job will be done by itself. It will pull all dependencies from the locations declared in the configuration and download them into the file location declared in the configuration.
 
 As an extra layer of security, the framework can sign dependency files and put the signature into the configuration. Upon download, it will check against your public key if the file is correctly signed and reject the download otherwise.
@@ -26,7 +29,7 @@ Using `SingleInstanceManager` operates the same; if invoked on the first instanc
 
 ### Lifecycle
 
-Before you start to wrap around how everything comes together, first start with the default settings that don't require you to understand its internals. To use it, just start the framework as a jar file and follow the output instructions.
+Before you start to wrap around how everything comes together, first start with the default settings that don't require you to understand its internals. To use it, just start update4j as a jar file and follow the output instructions.
 
 Read on if you want to leverage the flexibility of this framework. Otherwise, skip to the [example](https://github.com/update4j/update4j/wiki/Documentation#example).
 
