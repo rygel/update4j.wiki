@@ -1,13 +1,14 @@
 # Overview
 
-### Goal
 The update4j project makes it very easy to push new versions of your software to all installed machines.
-All you need is a special file called the "configuration", which update4j checks against for possible updates. This
-the file should be available on a remote location where applications can access (possibly under authenticated API).
 
-In simplest terms, update4j is more library [you call the 3rd party code] than framework [your code gets called by 3rd party]. Or better, it's a DIY framework library where you can build your own lifecycle of the update application.
+In simplest terms, update4j is more _library_ [you call the 3rd party code] than _framework_ [your code gets called by 3rd party]. Or better, it's a DIY-framework library where you can build your own lifecycle of the update application and hack it to the core.
 
 ### Features
+
+All it does is provide a friendly API for updating and launching. When you update, it does a series of operations to check for outdated files and download them according to your exact tailored needs. When launching, it loads some classes by creating classloaders and then call some predefined method of your choice. In addition, it allows hooking a ton of callbacks for every operation, as download progress, etc.
+
+What you need is a special file called the "configuration", which update4j checks against for possible updates. This file should be available on a remote location where applications can access (possibly under authenticated API).
 
 Whenever you wish to release an update, all you need is publish a new version of the configuration and the job will be done by itself. It will pull all dependencies from the locations declared in the configuration and download them into the file location declared in the configuration.
 
