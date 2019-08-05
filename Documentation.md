@@ -313,6 +313,7 @@ All class names should be written in *Binary Class Name*, i.e. nested classes sh
 # Starting the Application
 
 If you use your own bootstrap in standard mode, you can start the application in any way you wish, there are no special requirements; effectively using update4j as a _library_ instead of a _framework_.
+
 For the default bootstrap or delegate mode, you should start update4j as a framework with its own main method: `org.update4j.Bootstrap`. In delegate mode, once your delegate runs, you can continue using update4j as a library.
 
 It is strongly encouraged to reduce the visibility of the boot (i.e. JVM native) classpath and modulepath so it doesn't statically load business application dependencies that should instead be dynamically loaded by update4j itself. If you are using default bootstrap, _always_ start the application by explicitly __only__ listing the update4j's jar in the boot classpath or modulepath — don't use the `*` or `.` wildcards. If you define your own bootstrap, keep the boot libraries in a separate directory from the rest of the (business) application and only point the classpath or modulepath to that directory. 
