@@ -2,7 +2,7 @@
 
 ### Goal
 The update4j project makes it very easy to push new versions of your software to all installed machines.
-All you need is a special file called the "configuration", which the framework checks against for possible updates. This
+All you need is a special file called the "configuration", which update4j checks against for possible updates. This
 the file should be available on a remote location where applications can access (possibly under authenticated API).
 
 In simplest terms, update4j is more library [you call the 3rd party code] than framework [your code gets called by 3rd party]. Or better, it's a DIY framework library where you can build your own lifecycle of the update application.
@@ -11,7 +11,7 @@ In simplest terms, update4j is more library [you call the 3rd party code] than f
 
 Whenever you wish to release an update, all you need is publish a new version of the configuration and the job will be done by itself. It will pull all dependencies from the locations declared in the configuration and download them into the file location declared in the configuration.
 
-As an extra layer of security, the framework can sign dependency files and put the signature into the configuration. Upon download, it will check against your public key if the file is correctly signed and reject the download otherwise.
+As an extra layer of security, update4j can sign dependency files and put the signature into the configuration. Upon download, it will check against your public key if the file is correctly signed and reject the download otherwise.
 
 Signing is very simple; when creating a new configuration in code (using the `Configuration` class) you can provide 
 your private key; it'll do the rest itself.
@@ -31,7 +31,7 @@ Using `SingleInstanceManager` operates the same; if invoked on the first instanc
 
 Before you start to wrap around how everything comes together, first start with the default settings that don't require you to understand its internals. To use it, just start update4j as a jar file and follow the output instructions.
 
-Read on if you want to leverage the flexibility of this framework. Otherwise, skip to the [example](https://github.com/update4j/update4j/wiki/Documentation#example).
+Read on if you want to leverage the maximum flexibility. Otherwise, skip to the [example](https://github.com/update4j/update4j/wiki/Documentation#example).
 
 #### Creating a Bootstrap
 
@@ -43,18 +43,18 @@ The bootstrap is where you generally do the update/launch logic. The business ap
 There are 2 ways to start the bootstrap:
 
 * **Standard Mode:**
-  Run your own main method and use update4j as a regular dependency.
+  Run your own main method and use update4j as a library and regular dependency.
 
 * **Delegate Mode:**
-  Run update4j's main method from `org.update4j.Bootstrap` and it will forward the process to a registered delegate. Continue to use this framework as a regular dependency as in standard mode. This mechanism allows you to easily update your bootstrap by simply adding a newer delegate to the classpath or modulepath.<br><br>You should generally not use delegate mode in the beginning, as it adds an extra layer of complexity to the development. Instead, migrate once everything runs smoothly on standard mode.
+  Run update4j's main method from `org.update4j.Bootstrap` and it will forward the process to a registered delegate. Continue to use this library as a library as in standard mode. This mechanism allows you to easily update your bootstrap by simply adding a newer delegate to the classpath or modulepath.<br><br>You should generally not use delegate mode in the beginning, as it adds an extra layer of complexity to the development. Instead, migrate once everything runs smoothly on standard mode.
 
 Once your bootstrap application is running (in either mode) you will normally do some setups of your choice and then load a configuration from a location of your choice. Once the configuration is loaded there are 3 paths to continue:
 
-* **Update:** Using the configuration, the framework will locate your local files and check if they are synchronized by comparing the checksum of the file with the one declared in the config. In the event the system detects that updates should be performed it will download *only the files that require an update*. You can also provide a public key and all downloads will be verified against the signature declared in the config.<br><br>You can optionally monitor the download progress by providing an `UpdateHandler`. By default, all progress will be reported in the console.
+* **Update:** Using the configuration, update4j will locate your local files and check if they are synchronized by comparing the checksum of the file with the one declared in the config. In the event the system detects that updates should be performed it will download *only the files that require an update*. You can also provide a public key and all downloads will be verified against the signature declared in the config.<br><br>You can optionally monitor the download progress by providing an `UpdateHandler`. By default, all progress will be reported in the console.
 
 * **Launch:** Using your already running bootstrap application, dynamically load your business application onto the running VM by extending the classpath, or using Java 9's [`ModuleLayer`](https://docs.oracle.com/javase/9/docs/api/java/lang/ModuleLayer.html) for modular jars -- depending on the configuration. This is effectively the handover from the bootstrap to your regular application.<br><br>When handing over the process it will call the `run()` method of the highest version registered `Launcher`, or an instance passed in the `launch()` method. By default, it will use the `DefaultLauncher` that starts a `main(String[])` according to a known main class.
 
-* **Update to Temp Directory:** While some applications may want to always run the newest version and may check for updates *before* the launch, some applications might make it completely user-feedback based. You may first launch your app before any update check, silently check if updates are available and tell the user that updates are available. The user may opt to update it now, but be aware that you cannot ***replace*** your old files as the JVM locks them upon launch. You might of-course create new files, but you will have to control the [deletions of the old files yourself](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/Configuration.html#deleteOldFiles(org.update4j.Configuration)).<br><br> The framework gives a nice alternative: Namely, download all new files to a predefined directory, restart the whole application and finalize the update in the bootstrap upon restart by calling `Update::finalizeUpdate`, then launch the newest version.<br><br>Be aware, files that are required in the bootstrap will only be available after another restart after finalization. Otherwise, for business dependencies, it should be all ready once finalized.
+* **Update to Temp Directory:** While some applications may want to always run the newest version and may check for updates *before* the launch, some applications might make it completely user-feedback based. You may first launch your app before any update check, silently check if updates are available and tell the user that updates are available. The user may opt to update it now, but be aware that you cannot ***replace*** your old files as the JVM locks them upon launch. You might of-course create new files, but you will have to control the [deletions of the old files yourself](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/Configuration.html#deleteOldFiles(org.update4j.Configuration)).<br><br> Update4j gives a nice alternative: Namely, download all new files to a predefined directory, restart the whole application and finalize the update in the bootstrap upon restart by calling `Update::finalizeUpdate`, then launch the newest version.<br><br>Be aware, files that are required in the bootstrap will only be available after another restart after finalization. Otherwise, for business dependencies, it should be all ready once finalized.
 
 
 
@@ -219,7 +219,7 @@ Configuration config = cb.build();
 
 # Dealing with Providers
 
-To make the framework as flexible as possible and allow updating every component it was designed with a pluggable interface using the service/provider architecture. Once you want to leave the defaults universe, there are 3 services you can provide. All providers are part of the `org.update4j.service` package. 
+To make update4j as flexible as possible and allow updating every component it was designed with a pluggable interface using the service/provider architecture. Once you want to leave the defaults universe, there are 3 services you can provide. All providers are part of the `org.update4j.service` package. 
 
 1. **Delegate** &mdash; The bootstrap app's main method when using delegate mode.
 
@@ -241,7 +241,7 @@ To make the framework as flexible as possible and allow updating every component
 
 <br>
 
-There are 3 ways you can point the framework to your desired provider:
+There are 3 ways you can point to your desired provider:
 
 ## 1. Explicit provider instance
 
@@ -249,7 +249,7 @@ There are 3 ways you can point the framework to your desired provider:
 
 ## 2. ServiceLoader interface with versioning
 
-Instead of hardcoding the provider (which means you have to update the caller method too when a new provider should be used) you can use use the [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) mechanism which has been greatly improved in Java 9. When more than one provider for a given service is present in the classpath or modulepath, the framework will choose the provider with the highest [`Service.version()`](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/service/Service.html#version()) number.
+Instead of hardcoding the provider (which means you have to update the caller method too when a new provider should be used) you can use use the [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) mechanism which has been greatly improved in Java 9. When more than one provider for a given service is present in the classpath or modulepath, it will choose the provider with the highest [`Service.version()`](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/service/Service.html#version()) number.
 
 To make your provider discoverable, they must be "advertised":
 
@@ -302,7 +302,7 @@ $ java --module-path . --module org.update4j --delegate com.example.MyDelegate
 
 And for update handler and launcher you should list them in the configuration in the `<provider>` element.
 
-For modules, in order to make the provider class visible to the framework and add the module to module-graph, use the `provides` directive as [above](https://github.com/update4j/update4j/wiki/Documentation#providers-loaded-in-the-modulepath). You could also use `exports` or `opens` to make it reflectively visible to update4j, but you would still need to use the `--add-modules` flag to resolve your module to the module-graph, since there isn't a module that explicitly requires it; `provides` solves this. 
+For modules, in order to make the provider class visible to update4j and add the module to module-graph, use the `provides` directive as [above](https://github.com/update4j/update4j/wiki/Documentation#providers-loaded-in-the-modulepath). You could also use `exports` or `opens` to make it reflectively visible to update4j, but you would still need to use the `--add-modules` flag to resolve your module to the module-graph, since there isn't a module that explicitly requires it; `provides` solves this. 
 
 
 All class names should be written in *Binary Class Name*, i.e. nested classes should use the `$` sign.
@@ -311,19 +311,19 @@ All class names should be written in *Binary Class Name*, i.e. nested classes sh
 
 # Starting the Application
 
-If you use your own bootstrap in standard mode, you can start the application in any way you wish, there are no special requirements.
-For the default bootstrap or delegate mode, you should start the framework with its own main method: `org.update4j.Bootstrap`.
+If you use your own bootstrap in standard mode, you can start the application in any way you wish, there are no special requirements; effectively using update4j as a _library_ instead of a _framework_.
+For the default bootstrap or delegate mode, you should start update4j as a framework with its own main method: `org.update4j.Bootstrap`. In delegate mode, once your delegate runs, you can continue using update4j as a library.
 
-It is strongly encouraged to reduce the visibility of the boot (i.e. JVM native) classpath and modulepath so it doesn't statically load business application dependencies that should instead be dynamically loaded by the framework itself. If you are using default bootstrap, _always_ start the application by explicitly listing the framework's jar __only__ in the boot classpath or modulepath -- don't use the `*` or `.` wildcards. If you define your own bootstrap, keep the boot libraries in a separate directory from the rest of the (business) application and only point the classpath or modulepath to that directory. 
+It is strongly encouraged to reduce the visibility of the boot (i.e. JVM native) classpath and modulepath so it doesn't statically load business application dependencies that should instead be dynamically loaded by update4j itself. If you are using default bootstrap, _always_ start the application by explicitly __only__ listing the update4j's jar in the boot classpath or modulepath — don't use the `*` or `.` wildcards. If you define your own bootstrap, keep the boot libraries in a separate directory from the rest of the (business) application and only point the classpath or modulepath to that directory. 
 
-To start the framework in the modulepath:
+To start in the modulepath:
 
 ```shell
 $ java -p update4j-<version>.jar -m org.update4j
 $ java -p boot/ -m org.update4j
 ``` 
 
-To start the framework in the classpath:
+To start in the classpath:
 
 ```shell
 $ java -jar update4j-<version>.jar
