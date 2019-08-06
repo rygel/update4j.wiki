@@ -33,7 +33,7 @@ Read on if you want to leverage the maximum flexibility. Otherwise, skip to the 
 While grasping how everything comes together might be complex at first, it is its powerful flexibility that counts. Once you understand the lifecycle, it should be pretty straightforward.
 
 Your application will consist of 2 parts, the *bootstrap application* and the *business application*.
-The bootstrap is where you generally do the update/launch logic. The business application is the regular application you want to distribute. A bootstrap is any piece of code that loads a special file called a "configuration" and calls `Configuration.launch()`.
+The bootstrap is where you generally do the update/launch logic. The business application is the regular application you want to distribute. A bootstrap is any piece of code that loads a special file called a "configuration" and calls `Configuration::launch`.
 
 There are 2 ways to start the bootstrap:
 
