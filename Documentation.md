@@ -19,7 +19,7 @@ Part of the features include, but not limited to:
 - Download OS-specific files.
 - Control over remote source of every individual file (perhaps some files could be pulled from Maven)
 - Control over the location where to save every individual file
-- Perform the update whenever you want; before, in the middle, or after the business application is running.
+- Perform the update whenever you want; before, in the middle, or after the business application is running; noisily or quietly.
 - Express which file should be loaded on the classpath and which on the modulepath (or on none)
 
 ### Lifecycle
