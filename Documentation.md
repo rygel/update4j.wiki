@@ -2,31 +2,25 @@
 
 The update4j project makes it very easy to push new versions of your software to all installed machines.
 
-Update4j is more _library_ [you call the 3rd party code] than _framework_ [your code gets called by 3rd party]. Or better, it's a DIY-framework library where you can build your own lifecycle of the update application and hack it to the core.
+Update4j is a _library_, not a _framework_. Or better, it's a DIY-framework library where you can build your own lifecycle of the update application and hack it to the core.
 
 ### Features
 
-In simplest terms, all it does is provide a friendly API for updating and launching. When you update, it does a series of operations to check for outdated files and download them according to your exact tailored needs. When launching, it loads some classes by creating classloaders and then call some predefined method of your choice. In addition, it allows hooking a ton of callbacks for every operation, as download progress, etc.
+In simplest terms, all it does is provide a friendly API for updating and launching. When you update, it does a series of operations to check for outdated files and download them according to your exact tailored needs. When launching, it loads some classes by creating classloaders and then call some predefined method of your choice. In addition, it allows hooking lots of callbacks for every operation, as download progress, etc.
 
-What you need is a special file called the "configuration", which update4j checks against for possible updates. This file should be available on a remote location where applications can access (possibly under authenticated API).
+Part of the features include, but not limited to:
 
-Whenever you wish to release an update, all you need is publish a new version of the configuration and the job will be done by itself. It will pull all dependencies from the locations declared in the configuration and download them into the file location declared in the configuration.
-
-As an extra layer of security, update4j can sign dependency files and put the signature into the configuration. Upon download, it will check against your public key if the file is correctly signed and reject the download otherwise.
-
-Signing is very simple; when creating a new configuration in code (using the `Configuration` class) you can provide 
-your private key; it'll do the rest itself.
-
-<br>
-
-> &star; **Note:** Although signing is completely optional, we strongly recommend to do it, should your server ever be compromised. 
-
-<br>
-
-When your download is complete (or even when you didn't do any updates at all) you can *dynamically* load the files listed in the configuration onto the Java Module System modulepath or the good old-fashioned classpath, (each file in the config individually expresses how to be loaded) and will be readily be available to the rest of the application.
-
-As a side feature, you can run your application in single-instance mode. Think of your favorite text editor; double-clicking a file when the editor is already running will just hand over that file to running instance.
-Using `SingleInstanceManager` operates the same; if invoked on the first instance it will set up listeners. When you try to start it again these listeners will be notified and its command-line arguments will be passed over.
+- Seamless integration with the Java module system/jlink
+- Allows custom behaviour of updating and launching by using a bootstrap/business application paradigm with easy communication between them via dependency injection
+- Download files behind authenticated API
+- Sign files and validate them against a trusted public key upon download
+- Consistency; it won't break the existing application if some files failed to download correctly
+- Delta-based; only download outdated files
+- Download Os-specific files.
+- Control over remote source of every individual file (perhaps some files could be pulled from Maven)
+- Control over the location where to save every individual file
+- Perform the update whenever you want; before, in the middle, or after the business application is running.
+- Express which file should be loaded on the classpath and which on the modulepath (or on none)
 
 ### Lifecycle
 
@@ -39,7 +33,7 @@ Read on if you want to leverage the maximum flexibility. Otherwise, skip to the 
 While grasping how everything comes together might be complex at first, it is its powerful flexibility that counts. Once you understand the lifecycle, it should be pretty straightforward.
 
 Your application will consist of 2 parts, the *bootstrap application* and the *business application*.
-The bootstrap is where you generally do the update/launch logic. The business application is the regular application you want to distribute.
+The bootstrap is where you generally do the update/launch logic. The business application is the regular application you want to distribute. A bootstrap is any piece of code that loads a special file called a "configuration" and calls `Configuration.launch()`.
 
 There are 2 ways to start the bootstrap:
 
@@ -47,17 +41,17 @@ There are 2 ways to start the bootstrap:
   Run your own main method and use update4j as a library and regular dependency.
 
 * **Delegate Mode:**
-  Run update4j's main method from `org.update4j.Bootstrap` and it will forward the process to a registered delegate. Continue to use this library as a library as in standard mode. This mechanism allows you to easily update your bootstrap by simply adding a newer delegate to the classpath or modulepath.<br><br>You should generally not use delegate mode in the beginning, as it adds an extra layer of complexity to the development. Instead, migrate once everything runs smoothly on standard mode.
+  Run update4j's main method (by starting as a JAR file or module) `org.update4j.Bootstrap` and it will forward the process to a registered delegate. Continue to use this library as in standard mode. This mechanism allows you to easily update your bootstrap by simply adding a newer delegate to the classpath or modulepath.<br><br>You should generally not use delegate mode in the beginning, as it adds an extra layer of complexity to the development. Instead, migrate once everything runs smoothly on standard mode.
 
-Once your bootstrap application is running (in either mode) you will normally do some setups of your choice and then load a configuration from a location of your choice. Once the configuration is loaded there are 3 paths to continue:
+Once your bootstrap application is running (in either mode) you will normally do some setups of your choice and then load a configuration from a location of your choice. Once the configuration is loaded there are generally 3 paths to continue:
 
 * **Update:** Using the configuration, update4j will locate your local files and check if they are synchronized by comparing the checksum of the file with the one declared in the config. In the event the system detects that updates should be performed it will download *only the files that require an update*. You can also provide a public key and all downloads will be verified against the signature declared in the config.<br><br>You can optionally monitor the download progress by providing an `UpdateHandler`. By default, all progress will be reported in the console.
 
-* **Launch:** Using your already running bootstrap application, dynamically load your business application onto the running VM by extending the classpath, or using Java 9's [`ModuleLayer`](https://docs.oracle.com/javase/9/docs/api/java/lang/ModuleLayer.html) for modular jars -- depending on the configuration. This is effectively the handover from the bootstrap to your regular application.<br><br>When handing over the process it will call the `run()` method of the highest version registered `Launcher`, or an instance passed in the `launch()` method. By default, it will use the `DefaultLauncher` that starts a `main(String[])` according to a known main class.
+* **Launch:** Using your already running bootstrap application, dynamically load your business application onto the running VM by extending the classpath, or using a [`ModuleLayer`](https://docs.oracle.com/javase/9/docs/api/java/lang/ModuleLayer.html) for modular jars -- depending on the configuration. This is effectively the handover from the bootstrap to your regular application.<br><br>When handing over the process it will call the `run()` method of the highest version registered `Launcher`, or an instance passed in the `launch()` method. By default, it will use the `DefaultLauncher` that starts a `main(String[])` according to a known main class.
 
 * **Update to Temp Directory:** While some applications may want to always run the newest version and may check for updates *before* the launch, some applications might make it completely user-feedback based. You may first launch your app before any update check, silently check if updates are available and tell the user that updates are available. The user may opt to update it now, but be aware that you cannot ***replace*** your old files as the JVM locks them upon launch. You might of-course create new files, but you will have to control the [deletions of the old files yourself](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/Configuration.html#deleteOldFiles(org.update4j.Configuration)).<br><br> Update4j gives a nice alternative: Namely, download all new files to a predefined directory, restart the whole application and finalize the update in the bootstrap upon restart by calling `Update::finalizeUpdate`, then launch the newest version.<br><br>Be aware, files that are required in the bootstrap will only be available after another restart after finalization. Otherwise, for business dependencies, it should be all ready once finalized.
 
-
+You can combine them in any way you feel works best for you.
 
 
 # Example
@@ -164,8 +158,6 @@ config.getResolvedProperty("prop.name");
 
 Creating new Configurations can be using one of the builder methods using fluent chaining:
 
-<sup>using Java 10's `var`</sup>
-
 ```java                                                                                                         
 PrivateKey key = ... // Load a private key        
   
@@ -230,7 +222,7 @@ To make update4j as flexible as possible and allow updating every component it w
 
 <br>
 
-> &star; **Important:** _Never ever_ reuse the same package name for newer providers and its dependencies when the old provider is still available in the boot classpath or modulepath (&mdash; this essentially excludes `Launcher`'s, since they are loaded dynamically and will only load those listed in the config). For modules this will just fail as the JVM doesn't allow split packages. For the classpath, doing so is looking for trouble; jar shadowing will cause inconsistent and hard to debug errors.<br>
+> &star; **Important:** _Never ever_ reuse the same package name for newer providers and its dependencies when the old provider is still available in the boot classpath or modulepath (&mdash; this essentially excludes `Launcher`'s that are only present in the business app, since they are loaded dynamically and will only load those listed in the config). For modules, this will just fail as the JVM doesn't allow split packages. For the classpath, doing so is looking for trouble; jar shadowing will cause inconsistent and hard to debug errors.<br>
 > The same is with module names, reusing an existing module name where the old is still available to the boot module path will just fail.
 >
 > As a piece of advice, consider appending a version number to the package/module name, so `com.example` becomes `com.example.v1`.
@@ -303,7 +295,7 @@ $ java --module-path . --module org.update4j --delegate com.example.MyDelegate
 
 And for update handler and launcher you should list them in the configuration in the `<provider>` element.
 
-For modules, in order to make the provider class visible to update4j and add the module to module-graph, use the `provides` directive as [above](https://github.com/update4j/update4j/wiki/Documentation#providers-loaded-in-the-modulepath). You could also use `exports` or `opens` to make it reflectively visible to update4j, but you would still need to use the `--add-modules` flag to resolve your module to the module-graph, since there isn't a module that explicitly requires it; `provides` solves this. 
+For modules, in order to make the provider class visible to update4j and add the module to module-graph, use the `provides` directive as [above](https://github.com/update4j/update4j/wiki/Documentation#providers-loaded-in-the-modulepath). (You could also use `exports` or `opens` to make it reflectively visible to update4j, but you would still need to use the `--add-modules` flag to resolve your module to the module-graph, since there isn't a module that explicitly requires it; `provides` solves this.)
 
 
 All class names should be written in *Binary Class Name*, i.e. nested classes should use the `$` sign.
