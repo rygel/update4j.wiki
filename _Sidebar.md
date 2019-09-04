@@ -15,7 +15,7 @@
   * [URI and Path](https://github.com/update4j/update4j/wiki/Documentation#uri-and-path)
 * [Security](https://github.com/update4j/update4j/wiki/Documentation#security)
   * [Signing](https://github.com/update4j/update4j/wiki/Documentation#signing)
-* [Integration with JLink](https://github.com/update4j/update4j/wiki/Documentation#integeration-with-jlink)
+* [Integration with JLink](https://github.com/update4j/update4j/wiki/Documentation#integration-with-jlink)
   * [Create the Image](https://github.com/update4j/update4j/wiki/Documentation#create-the-image)
   * [Launcher script](https://github.com/update4j/update4j/wiki/Documentation#launcher-script)
   * [Updating update4j Itself](https://github.com/update4j/update4j/wiki/Documentation#updating-update4j-itself)
