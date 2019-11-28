@@ -515,7 +515,7 @@ The `classpath` and `modulepath` directories are reserved for bootstrap dependen
 
 <br>
 
-> &star; **Note:** On Windows, you can create an exe file that wraps around a script. Check out [Bat to Exe Converter](https://www.majorgeeks.com/mg/getmirror/bat_to_exe_converter,1.html).
+> &star; **Note:** On Windows, you can create an exe file that wraps around a script. Check out [Bat to Exe Converter](https://www.majorgeeks.com/files/details/bat_to_exe_converter.html).
 
 <br>
 
