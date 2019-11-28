@@ -21,6 +21,7 @@ Part of the features include, but not limited to:
 - Control over the location where to save every individual file
 - Perform the update whenever you want; before, in the middle, or after the business application is running; noisily or quietly.
 - Express which file should be loaded on the classpath and which on the modulepath (or on none)
+- Use just the update functionality, just the launcher functionality or both, whichever fits your needs.
 
 ### Lifecycle
 
@@ -362,7 +363,7 @@ All required files are listed in the `<file>` element, with the corresponding ob
 |modulepath|Whether the file should be loaded on the business application's module path. Non-jar files must not declare this `true`|
 |comment|An optional string you may use to signal anything to an observer. E.g. it may say "restart" to signal that if this file was downloaded now, it requires a restart.|
 |ignoreBootConflict|Every jar file after download gets checked if its module name or package names already exist in the boot layer. To prevent accidental breakage among all clients, it will reject the download (as once it's there you can't even start the JVM and no way to remotely fix this). If the new file was carefully placed so it won't get loaded onto the boot modulepath (i.e. only in the dynamic modulepath if marked with `modulepath=" true"`) you may override it with this flag.<br>It might also be useful if a file has the `.jar` file extension and is not a real archive.|
-|signature|A Base64 string of the signature. Generated when a private key is supplied to the framework.|
+|signature|A Base64 string of the signature. Generated when a private key is supplied to the builder.|
 
 Additionally, there are 3 child elements. All of them are ignored if the file is not loaded in the modulepath (`modulepath` above is not `true`)
 
@@ -450,7 +451,7 @@ Our goal is to create a minimal image of just system modules that are inherently
 To create an image, run this command:
 
 ```shell
-jlink --add-modules java.xml,any.sys,mod.you.will,ever.need  --output image --compress=2
+jlink --add-modules java.xml,any.sys,mod.you.will,ever.need  --output image --no-header-files --no-man-pages --compress=2
 ```
 
 Where `any.sys`,`mod.you.will` and `ever.need` should be replaced with real system modules.
@@ -520,7 +521,7 @@ The `classpath` and `modulepath` directories are reserved for bootstrap dependen
 
 ### Updating update4j itself
 
-Updating the framework itself is very easy: Add the new update4j file to the config file and let it download to the `update4j` directory. Include the script itself in the config and simply change the `<version>` to the new version. Once both of these files are updated, the next launch will only point to the new version.
+Updating the update4j itself is very easy: Add the new update4j file to the config file and let it download to the `update4j` directory. Include the script itself in the config and simply change the `<version>` to the new version. Once both of these files are updated, the next launch will only point to the new version.
 
 You can also use this idea to prevent old bootstrap jars from needlessly be loaded on the JVM.
 
