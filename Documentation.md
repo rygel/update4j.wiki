@@ -42,7 +42,7 @@ There are 2 ways to start the bootstrap:
   Run your own main method and use update4j as a library and regular dependency.
 
 * **Delegate Mode:**
-  Run update4j's main method (by starting as a JAR file or module) `org.update4j.Bootstrap` and it will forward the process to a registered delegate. Continue to use this library as in standard mode. This mechanism allows you to easily update your bootstrap by simply adding a newer delegate to the classpath or modulepath.<br><br>You should generally not use delegate mode in the beginning, as it adds an extra layer of complexity to the development. Instead, migrate once everything runs smoothly on standard mode.
+  Run update4j's main method (by starting as a JAR file or module) `org.update4j.Bootstrap` and it will forward the process to a registered delegate. Continue to use this library as in standard mode. This mechanism allows you to easily update your bootstrap by simply adding a newer delegate to the classpath or modulepath.<br><br>The delegation process might also be useful for 3rd party bootstraps, as a JavaFX front-end; by simply having them in the classpath/modulepath it will be loaded automatically.<br><br>You should generally not use delegate mode in the beginning, as it adds an extra layer of complexity to the development. Instead, migrate once everything runs smoothly on standard mode. Also, bear in mind that this isn't a complete solution to updating 3rd party dependencies in the bootstrap. [See the "Important" block](https://github.com/update4j/update4j/wiki/Documentation#dealing-with-providers) for more details.
 
 Once your bootstrap application is running (in either mode) you will normally do some setups of your choice and then load a configuration from a location of your choice. Once the configuration is loaded there are generally 3 paths to continue:
 
@@ -223,15 +223,14 @@ To make update4j as flexible as possible and allow updating every component it w
 
 <br>
 
-> &star; **Important:** _Never ever_ reuse the same package name for newer providers and its dependencies when the old provider is still available in the boot classpath or modulepath (&mdash; this essentially excludes `Launcher`'s that are only present in the business app, since they are loaded dynamically and will only load those listed in the config). For modules, this will just fail as the JVM doesn't allow split packages. For the classpath, doing so is looking for trouble; jar shadowing will cause inconsistent and hard to debug errors.<br>
+> &star; **Important:** _Never ever_ reuse the same package name for newer providers and its dependencies when the old provider is still available in the boot classpath or modulepath (&mdash; this doesn't apply to `Launcher`'s that are only present in the business app, since they are loaded dynamically and will only load those listed in the config). For modules, this will just fail as the JVM doesn't allow split packages. For the classpath, doing so is looking for trouble; jar shadowing will cause inconsistent and hard to debug errors.<br>
 > The same is with module names, reusing an existing module name where the old is still available to the boot module path will just fail.
+> Consider appending a version number to the package/module name, so `com.example` becomes `com.example.v1`.
 >
-> As a piece of advice, consider appending a version number to the package/module name, so `com.example` becomes `com.example.v1`.
->
-> If you want to keep the same package names or you use 3rd party dependencies in the bootstrap and you don't have control of the naming, there are 2 solutions to circumvent this:
+> If you want to keep the same package names or you use 3rd party dependencies in the bootstrap and you don't have control of the naming, services with versions might not be what need. There are 2 solutions to circumvent this:
 >
 > 1. [Bootstrap stacking](https://github.com/update4j/update4j/wiki/Demo-Application#whats-happening). This way &mdash; not only can you keep the package/module names &mdash; you can even overwrite the old bootstrap (use the same *filename*). You won't have to deal with service versioning anymore too.
-> 2. Using a [launcher script](https://github.com/update4j/update4j/wiki/Documentation#updating-update4j-itself) (and update it when needed by listing it in the config), to gain fine-grained control what get's loaded, and what is out of the JVM's reach.
+> 2. Using a [launcher script](https://github.com/update4j/update4j/wiki/Documentation#updating-update4j-itself) (and update it when needed by listing it in the config), to gain fine-grained control what get's loaded, and what is out of the JVM's reach. With this solution, you don't need delegate mode.
 
 <br>
 
