@@ -375,7 +375,7 @@ Additionally, there are 3 child elements. All of them are ignored if the file is
 
 # Classloading Model
 
-We are working on a new classloading model which will be available in the next release. This section will be updated accordingly. Check out issue #75. 
+We are working on a new classloading model which will be available in the next release. This section will be updated accordingly. Check out [issue #75](https://github.com/update4j/update4j/issues/75).
 
 ## Classpath and Modulepath
 
