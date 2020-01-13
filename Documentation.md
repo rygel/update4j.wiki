@@ -213,7 +213,7 @@ Configuration config = cb.build();
 
 # Dealing with Providers
 
-To make update4j as flexible as possible and allow updating every component it was designed with a pluggable interface using the service/provider architecture. Once you want to leave the defaults universe, there are 3 services you can provide. All providers are part of the `org.update4j.service` package. 
+To make update4j as flexible as possible and allow updating every component it was designed with a pluggable interface using the service/provider architecture following the [Template Method Pattern](https://en.m.wikipedia.org/wiki/Template_method_pattern). Once you want to leave the defaults universe, there are 3 services you can provide. All providers are part of the `org.update4j.service` package. 
 
 1. **Delegate** &mdash; The bootstrap app's main method when using delegate mode.
 
@@ -373,6 +373,9 @@ Additionally, there are 3 child elements. All of them are ignored if the file is
 |addOpens|Open packages to another module in the new module layer, even if it doesn't `open` them in the module descriptor. Equivalent to `--add-opens` on the boot layer.|
 |addReads|Add reading another module new module layer, even if it doesn't `require` them in the module descriptor. Equivalent to `--add-reads` on the boot layer.|
 
+# Classloading Model
+
+We are working on a new classloading model which will be available in the next release. This section will be updated accordingly. Check out issue #75. 
 
 ## Classpath and Modulepath
 
