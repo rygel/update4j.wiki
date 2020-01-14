@@ -475,9 +475,10 @@ Create directories to match this structure:
 ```
 image
   └── app
+      ├── bootstrap
+      │   ├── classpath
+      │   └── modulepath
       ├── business
-      ├── classpath
-      ├── modulepath
       └── update4j	
 ```
 
@@ -490,7 +491,7 @@ Under the `app` directory create a shell script:
 @echo off
 cd %~dp0
 
-set VM_OPTIONS=-p ../app/update4j/update4j-<version>.jar;../app/modulepath -cp ../app/classpath/*
+set VM_OPTIONS=-p ../app/update4j/update4j-<version>.jar;../app/bootstrap/modulepath -cp ../app/bootstrap/classpath/*
 set APP_ARGS=
 
 "../bin/java" %VM_OPTIONS% -m org.update4j/org.update4j.Bootstrap %APP_ARGS% %*
@@ -502,7 +503,7 @@ set APP_ARGS=
 #!/bin/sh
 cd `dirname $0`
 
-VM_OPTIONS="-p ../app/update4j/update4j-<version>.jar:../app/modulepath -cp ../app/classpath/*"
+VM_OPTIONS="-p ../app/update4j/update4j-<version>.jar:../app/bootstrap/modulepath -cp ../app/bootstrap/classpath/*"
 APP_ARGS=
 
 ../bin/java $VM_OPTIONS -m org.update4j/org.update4j.Bootstrap $APP_ARGS $@
@@ -513,7 +514,7 @@ Drop the update4j module into the `update4j` directory and replace the `<version
 For applications running in standard mode change the `-m org.update4j/org.update4j.Bootstrap` with the appropriate `module/mainClass`
 
 
-The `classpath` and `modulepath` directories are reserved for bootstrap dependencies *only*. All business app dependencies should reside in the `business` directory. **Do not** add `business` to the script, they should be loaded dynamically.
+The `bootstrap` directory is reserved for bootstrap dependencies *only* and only they should be initially loaded by the JVM. All business app dependencies should reside in the `business` directory. **Do not** add `business` to the script, they should be loaded dynamically.
 
 <br>
 
