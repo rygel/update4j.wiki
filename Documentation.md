@@ -400,34 +400,34 @@ When you call `config.launch()` all jars in the config will be loaded dynamicall
 
 Each call to `launch()` will create its own classloader which uses the thread context classloader as its parent, and loads all files marked with `classpath`. It then creates a separate classloader for jars marked with `modulepath` which use the newly created classpath classloader as its parent. It then sets the modulepath classloader (or if no file was marked for the modulepath, the classpath loader) as the launch thread context classloader.
 
-When the business app itself launches another config in itself (Bootstrap Stacking, as seen in the demo app), new clasloaders are created and given the exact same treatment as above.
+When the business app itself launches another config in itself (Bootstrap Stacking, as seen in the demo app), new classloaders are created and given the exact same treatment as above.
 
 #### Pros
 
 - Rigid modularization with loose coupling.
-- Class names can be reused in next launch without conflict.
+- Class names can be reused in subsequent launches on the same JVM without conflict.
 - Classes are garbage collected and files are unlocked after launch returns if no references were cached.
 
 #### Cons
 
-- Frameworks loading classes with reflection might not find dynamic classes. For frameworks running solely in the business app it should properly pick up the context classloader,, or if not, you can pass the `LaunchContext::getClassLoader()` to the framedwork. But if the framework was started in the bootstrap it might not find it even when used in the busniess app too.
-- No reference to the classloader prior the launch.
-- Frameworks might cache classes outside your control and in order to release the locked jar files you can only call `LaunchContex.getContextClassLoader().close()` in the business app.
+- Frameworks loading classes with reflection might not find dynamic classes. For frameworks running solely in the business app it should properly pick up the context classloader, or if not, you can pass the `LaunchContext.getClassLoader()` to the framework. But if the framework was started in the bootstrap it might not find it even when used in the business app too.
+- No reference to the classloader prior to the launch.
+- Frameworks might cache classes outside your control and in order to release the locked jar files you can only call `LaunchContext.getClassLoader().close()` in the business app.
 
 ### 2. `DynamicClassLoader` as the Thread Context ClassLoader
 
 [![dynamic-thread-context][2]][2]
 
-If you set an instance of `DynamicClassLoader` as the context classloader in the bootstrap, jars marked for the classpath will be augmented to that loader. If the context classloader has a classloader with `DynamicClassLoader` anywhere in its parent heirarchy it will locate the topmost child (closest to the current instance) and append to that loader instead. The dynamic modulepath will then be created on top of the context classloader, no matter the classpath type it used, just like the default. It then sets the modulepath classloader (or if no file was marked for the modulepath, the current context class loader) as the launch thread context classloader.
+If you set an instance of `DynamicClassLoader` as the context classloader in the bootstrap, jars marked for the classpath will be augmented to that loader. If the context classloader has a classloader with `DynamicClassLoader` anywhere in its parent hierarchy it will locate the topmost child (closest to the current instance) and append to that loader instead. The dynamic modulepath will then be created on top of the context classloader, no matter the classpath type is used, just like the default. It then sets the modulepath classloader (or if no file was marked for the modulepath, the current context class loader) as the launch thread context classloader.
 
-When the business app itself launches another config in itself, it will look up and append to the first `DynamicClassLoader` if finds. It will usually find the same loader used to launch the first business app. You might create your own `DynamicClassLoader` instance in the business app and set it as the context loaderm, cuasing the launch to find that loader first (even if the original is a parent of the current instance).
+When the business app itself launches another config in itself, it will look up and append to the first `DynamicClassLoader` if finds. It will usually find the same loader used to launch the first business app. You might create your own `DynamicClassLoader` instance in the business app and set it as the context loader, causing the launch to find that loader first (even if the original is a parent of the current instance).
 
 #### Pros
 
 - Ultimate control on the classloader, you might use any amount of instances of `DynamicClassLoader` for any amount of launches in any combination.
-- 2 launches will end up sharing the same classloader, which might be desired on some cases.
+- 2 launches will end up sharing the same classloader, which might be desired in some cases.
 - Frameworks caching classes can release the jar locks in the bootstrap by calling `dynamicLoader.close()`.
-- Threads started in the bootstrap after the context loader has been set will automatically pick up the same context loader as the thread that launched it, thus  seamlessly enabling reflective frameworks to access the dynamic classes.
+- Threads started in the bootstrap after the context loader has been set will automatically pick up the same context loader as the thread that launched it, thus seamlessly enabling reflective frameworks to access the dynamic classes.
 
 #### Cons
 
@@ -437,9 +437,9 @@ When the business app itself launches another config in itself, it will look up 
 
 [![dynamic-system][3]][3]
 
-If you start the JVM with the `-Djava.system.class.loader=org.update4j.DynamicClassLoader` flag, the bootstrap itself will be loaded using that same loader. After launching, the bootstrap has full access to the business app. Unless another `DynamicClassLoader` instance has been used as the thread context classloader, every single class in the classpath get's loaded on the same loader. Modular jars will still use a new classloaders for each launch, with the current context classloader as its parent, no matter if a custom loader was set as the context loader or the system loader was used for the classpath.
+If you start the JVM with the `-Djava.system.class.loader=org.update4j.DynamicClassLoader` flag, the bootstrap itself will be loaded using that same loader. After launching, the bootstrap has full access to the business app. Unless another `DynamicClassLoader` instance has been used as the thread context classloader, every single class in the classpath gets loaded on the same loader. Modular jars will still use a new classloader for each launch, with the current context classloader as its parent, no matter if a custom loader was set as the context loader or the system loader was used for the classpath.
 
-When the business app itself launches another config in itself, files marked for the classpath will be added to the system classloader (unless a new instance of `DynamicClassLoader` or a loader that has it as its parent was set as context loader). The new modulepath will created a new classloader with the first business app's module classpath as its parent. It then sets the modulepath classloader (or if no file was marked for the modulepath, the current context class loader) as the launch thread context classloader.
+When the business app itself launches another config in itself, files marked for the classpath will be added to the system classloader (unless a new instance of `DynamicClassLoader` or a loader that has it as its parent was set as context loader). The new modulepath will create a new classloader with the first business app's module classpath as its parent. It then sets the modulepath classloader (or if no file was marked for the modulepath, the current context class loader) as the launch thread context classloader.
 
 #### Pros
 
