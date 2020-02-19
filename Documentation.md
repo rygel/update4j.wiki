@@ -521,7 +521,7 @@ There are 2 possibilities to get maximum updatibility for jlink images.
 
 ## 1. Dual Image
 
-I might be quite an overkill, but if you want complete control of the jlink image itself you can split the bootstrap and business apps into 2 separate executables with no direct relationship and use update4j for updating only, not for launching.
+It might perhaps be quite an overkill, but if you want complete control of the jlink image itself you can split the bootstrap and business apps into 2 separate executables with no direct relationship and use update4j for updating only, not for launching.
 
 While there might be endless possible valid setups, perhaps the most flexible would be to start your business application without update4j, just with the vanilla `main()` method.
 
