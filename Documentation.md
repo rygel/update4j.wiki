@@ -244,6 +244,8 @@ There are 3 ways you can point to your desired provider:
 
 Instead of hardcoding the provider (which means you have to update the caller method too when a new provider should be used) you can use use the [`ServiceLoader`](https://docs.oracle.com/javase/9/docs/api/java/util/ServiceLoader.html) mechanism which has been greatly improved in Java 9. When more than one provider for a given service is present in the classpath or modulepath, it will choose the provider with the highest [`Service.version()`](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/service/Service.html#version()) number.
 
+This method has a major benefit over the provider class name method, namely, when the client doesn't yet have that version of your provider (as for `UpdateHandler` that will only be present on next launch after an update) it will silently fall back to a previous version. But with using the provider name you must know the class is present on the client machine, otherwise it will fail. 
+
 To make your provider discoverable, they must be "advertised":
 
 ### Providers Loaded in the Modulepath
