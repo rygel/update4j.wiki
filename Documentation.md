@@ -532,7 +532,7 @@ Executable 1 (business app):
 4. At shutdown, if a temp update is present (`Update.containsUpdate()`) start executable 2.
 
 Executable 2 (finalizer):
-1. Add a slight pause to let executable to fully shut down and unlock files.
+1. Add a slight pause to let executable 1 to fully shut down and unlock files.
 2. Finalize the temp update.
 
 This results in a fully self-updating application but means we have 2 images and makes the installation size much larger. Plans to have the finalization process running as a native script instead is in the works, so we can just have a business app without a bootstrap at all.
