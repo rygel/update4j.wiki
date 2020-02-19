@@ -18,5 +18,5 @@
 * [Security](https://github.com/update4j/update4j/wiki/Documentation#security)
   * [Signing](https://github.com/update4j/update4j/wiki/Documentation#signing)
 * [Integration with JLink](https://github.com/update4j/update4j/wiki/Documentation#integration-with-jlink)
-  * [Dual Image](https://github.com/update4j/update4j/issues/76)
+  * [Dual Image](https://github.com/update4j/update4j/wiki/Documentation#dual-image)
   * [System-module only Image](https://github.com/update4j/update4j/wiki/Documentation#2-system-module-only-image)
