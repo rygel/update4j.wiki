@@ -52,6 +52,12 @@ Once your bootstrap application is running (in either mode) you will normally do
 
 * **Update to Temp Directory:** While some applications may want to always run the newest version and may check for updates *before* the launch, some applications might make it completely user-feedback based. You may first launch your app before any update check, silently check if updates are available and tell the user that updates are available. The user may opt to update it now, but be aware that you cannot ***replace*** your old files as the JVM locks them upon launch. You might of-course create new files, but you will have to control the [deletions of the old files yourself](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/Configuration.html#deleteOldFiles(org.update4j.Configuration)).<br><br> Update4j gives a nice alternative: Namely, download all new files to a predefined directory, restart the whole application and finalize the update in the bootstrap upon restart by calling `Update::finalizeUpdate`, then launch the newest version.<br><br>Be aware, files that are required in the bootstrap will only be available after another restart after finalization. Otherwise, for business dependencies, it should be all ready once finalized.
 
+<br>
+
+> &star; **Note:** Per [#76](https://github.com/update4j/update4j/issues/76), update to temporary directory will be replaced by a far more powerful update into archive and install. We plan to deprecate `updateTemp()` once this is available.
+
+<br>
+
 You can combine them in any way you feel works best for you.
 
 
@@ -422,13 +428,13 @@ When the business app itself launches another config in itself (Bootstrap Stacki
 
 If you set an instance of `DynamicClassLoader` as the context classloader in the bootstrap, jars marked for the classpath will be augmented to that loader. If the context classloader has a classloader with `DynamicClassLoader` anywhere in its parent hierarchy it will locate the topmost child (closest to the current instance) and append to that loader instead. The dynamic modulepath will then be created on top of the context classloader, no matter the classpath type is used, just like the default. It then sets the modulepath classloader (or if no file was marked for the modulepath, the current context class loader) as the launch thread context classloader.
 
-When the business app itself launches another config in itself, it will look up and append to the first `DynamicClassLoader` if finds. It will usually find the same loader used to launch the first business app. You might create your own `DynamicClassLoader` instance in the business app and set it as the context loader, causing the launch to find that loader first (even if the original is a parent of the current instance).
+When the business app itself launches another config in itself, it will look up and append to the first `DynamicClassLoader` it finds. It will usually find the same loader used to launch the first business app. You might create your own `DynamicClassLoader` instance in the business app and set it as the context loader, causing the launch to find that loader first (even if the original is a parent of the current instance).
 
 #### Pros
 
 - Ultimate control on the classloader, you might use any amount of instances of `DynamicClassLoader` for any amount of launches in any combination.
 - 2 launches will end up sharing the same classloader, which might be desired in some cases.
-- Frameworks caching classes can release the jar locks in the bootstrap by calling `dynamicLoader.close()`.
+- When using frameworks that cache classes in the business app, you can release the jar locks in the bootstrap by calling `dynamicLoader.close()`.
 - Threads started in the bootstrap after the context loader has been set will automatically pick up the same context loader as the thread that launched it, thus seamlessly enabling reflective frameworks to access the dynamic classes.
 
 #### Cons
@@ -441,7 +447,7 @@ When the business app itself launches another config in itself, it will look up 
 
 If you start the JVM with the `-Djava.system.class.loader=org.update4j.DynamicClassLoader` flag, the bootstrap itself will be loaded using that same loader. After launching, the bootstrap has full access to the business app. Unless another `DynamicClassLoader` instance has been used as the thread context classloader, every single class in the classpath gets loaded on the same loader. Modular jars will still use a new classloader for each launch, with the current context classloader as its parent, no matter if a custom loader was set as the context loader or the system loader was used for the classpath.
 
-When the business app itself launches another config in itself, files marked for the classpath will be added to the system classloader (unless a new instance of `DynamicClassLoader` or a loader that has it as its parent was set as context loader). The new modulepath will create a new classloader with the first business app's module classpath as its parent. It then sets the modulepath classloader (or if no file was marked for the modulepath, the current context class loader) as the launch thread context classloader.
+When the business app itself launches another config in itself, files marked for the classpath will be added to the system classloader (unless a new instance of `DynamicClassLoader` or a loader that has it as its parent was set as context loader). The new modulepath will create a new classloader with the first business app's module classploader as its parent. It then sets the modulepath classloader (or if no file was marked for the modulepath, the current context class loader) as the launch thread context classloader.
 
 #### Pros
 
@@ -511,7 +517,30 @@ Calling `Configuration::sync` with a private key will update the currently liste
 
 The `jlink` command is a very handy tool to create smaller Java images for production. By default, jlink bakes the required modules and its dependencies into the image and cannot be updated by update4j. With a little work, we can hand modify the image and get the required results.
 
-Our goal is to create a minimal image of just system modules that are inherently non-updatable. We want to include __all__ system modules we will ever want to use in the lifetime of the business app. If you ever depend on a system module that is not present in the image the only choice will be to redistribute a new image (but nothing keeps you from using update4j itself to do that, hidden from any user interaction). 
+There are 2 possibilities to get maximum updatibility for jlink images.
+
+## 1. Dual Image
+
+I might be quite an overkill, but if you want complete control of the jlink image itself you can split the bootstrap and business apps into 2 separate executables with no direct relationship and use update4j for updating only, not for launching.
+
+While there might be endless possible valid setups, perhaps the most flexible would be to start your business application without update4j, just with the vanilla `main()` method.
+
+Executable 1 (business app):
+1. Start as usual.
+2. Check if executable 2's config has been updated, if yes update it.
+3. Check if executable 1's config itself has been updated, if yes do a temp update.
+4. At shutdown, if a temp update is present (`Update.containsUpdate()`) start executable 2.
+
+Executable 2 (finalizer):
+1. Add a slight pause to let executable to fully shut down and unlock files.
+2. Finalize the temp update.
+
+This results in a fully self-updating application but means we have 2 images and makes the installation size much larger. Plans to have the finalization process running as a native script instead is in the works, so we can just have a business app without a bootstrap at all.
+
+
+## 2. System-module only Image
+
+Our goal is to create a minimal image of just system modules that are inherently non-updatable. We want to include __all__ system modules we will ever want to use in the lifetime of the business app. If you ever depend on a system module that is not present in the image the only choice will be to redistribute a new image (but nothing keeps you from using update4j itself to do that). 
 
 `java.xml` is the only system module required by update4j, so this should always be included.
 
@@ -600,5 +629,5 @@ You can also use this idea to prevent old bootstrap jars from needlessly be load
 
 
   [1]: https://i.stack.imgur.com/gfXkA.png
-  [3]: https://i.stack.imgur.com/67sUM.png
-  [2]: https://i.stack.imgur.com/N4y1o.png
+  [2]: https://i.stack.imgur.com/f98YD.png
+  [3]: https://i.stack.imgur.com/SSBvc.png
