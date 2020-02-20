@@ -420,7 +420,6 @@ When the business app itself launches another config in itself (Bootstrap Stacki
 
 - Frameworks loading classes with reflection might not find dynamic classes. For frameworks running solely in the business app it should properly pick up the context classloader, or if not, you can pass the `LaunchContext.getClassLoader()` to the framework. But if the framework was started in the bootstrap it might not find it even when used in the business app too.
 - No reference to the classloader prior to the launch.
-- Frameworks might cache classes outside your control and in order to release the locked jar files you can only call `LaunchContext.getClassLoader().close()` in the business app.
 
 ### 2. `DynamicClassLoader` as the Thread Context ClassLoader
 
