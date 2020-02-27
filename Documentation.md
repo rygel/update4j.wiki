@@ -398,8 +398,6 @@ If the base is specified, and the file has one of the two (only URI or path) spe
 
 ## Classloading Model
 
-Since release 1.4.5 a new classloading model was introduced _(not yet released)_.
-
 When you call `config.launch()` all jars in the config will be loaded dynamically according to their `classpath` and `modulepath` attributes. Update4j provides 3 models to load them, with each bearing their benefits and drawbacks. Choose whichever works best for you.
 
 ### 1. Default Setup
