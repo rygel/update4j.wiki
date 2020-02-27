@@ -33,4 +33,4 @@ Running the first command will start the default bootstrap, since there aren't a
 
 The second bootstrap then reads a different config from http://docs.update4j.org/demo/business/config.xml which lists the business application plus a few popular JavaFX libraries.
 
-You can read the source code of the bootstrap and the business applications at [update4j/demo-bootstrap](https://github.com/update4j/demo-bootstrap) and [update4/demo-business](https://github.com/update4j/demo-business) respectively.
+You can read the source code of the bootstrap and the business applications at [update4j/demo](https://github.com/update4j/demo)
