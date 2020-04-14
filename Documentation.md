@@ -514,28 +514,9 @@ Calling `Configuration::sync` with a private key will update the currently liste
 
 The `jlink` command is a very handy tool to create smaller Java images for production. By default, jlink bakes the required modules and its dependencies into the image and cannot be updated by update4j. With a little work, we can hand modify the image and get the required results.
 
-There are 2 possibilities to get maximum updatibility for jlink images.
+Let us present 2 possibilities to get maximum updatibility for jlink images. There are endless additional way of doing it.
 
-## 1. Dual Image
-
-It might perhaps be quite an overkill, but if you want complete control of the jlink image itself you can split the bootstrap and business apps into 2 separate executables with no direct relationship and use update4j for updating only, not for launching.
-
-While there might be endless possible valid setups, perhaps the most flexible would be to start your business application without update4j, just with the vanilla `main()` method.
-
-Executable 1 (business app):
-1. Start as usual.
-2. Check if executable 2's config has been updated, if yes update it.
-3. Check if executable 1's config itself has been updated, if yes do a temp update.
-4. At shutdown, if a temp update is present (`Update.containsUpdate()`) start executable 2.
-
-Executable 2 (finalizer):
-1. Add a slight pause to let executable 1 to fully shut down and unlock files.
-2. Finalize the temp update.
-
-This results in a fully self-updating application but means we have 2 images and makes the installation size much larger. Plans to have the finalization process running as a native script instead is in the works, so we can just have a business app without a bootstrap at all.
-
-
-## 2. System-module only Image
+## 1. System-module only Image
 
 Our goal is to create a minimal image of just system modules that are inherently non-updatable. We want to include __all__ system modules we will ever want to use in the lifetime of the business app. If you ever depend on a system module that is not present in the image the only choice will be to redistribute a new image (but nothing keeps you from using update4j itself to do that). 
 
@@ -623,6 +604,24 @@ Updating the update4j itself is very easy: Add the new update4j file to the conf
 
 You can also use this idea to prevent old bootstrap jars from needlessly be loaded on the JVM.
 
+
+## 2. Dual Image
+
+It might perhaps be quite an overkill, but if you want complete control of the jlink image itself you can split the bootstrap and business apps into 2 separate executables with no direct relationship and use update4j for updating only, not for launching.
+
+While there might be endless possible valid setups, perhaps the most flexible would be to start your business application without update4j, just with the vanilla `main()` method.
+
+Executable 1 (business app):
+1. Start as usual.
+2. Check if executable 2's config has been updated, if yes update it.
+3. Check if executable 1's config itself has been updated, if yes do a temp update.
+4. At shutdown, if a temp update is present (`Update.containsUpdate()`) start executable 2.
+
+Executable 2 (finalizer):
+1. Add a slight pause to let executable 1 to fully shut down and unlock files.
+2. Finalize the temp update.
+
+This results in a fully self-updating application but means we have 2 images and makes the installation size much larger. Plans to have the finalization process running as a native script instead is in the works, so we can just have a business app without a bootstrap at all.
 
 
   [1]: https://i.stack.imgur.com/gfXkA.png
