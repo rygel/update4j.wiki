@@ -396,6 +396,14 @@ If the base is specified, and the file has one of the two (only URI or path) spe
 
 # Classloading
 
+If you're running into `ClassNotFoundException` or `NoClassDefFoundError`, don't go any further. Add this JVM flag to the startup command:
+
+```shell
+$ java -Djava.system.class.loader=org.update4j.DynamicClassLoader <your commands here>
+```
+
+Ok, now the exceptions disappeared; read on.
+
 ## Classloading Model
 
 When you call `config.launch()` all jars in the config will be loaded dynamically according to their `classpath` and `modulepath` attributes. Update4j provides 3 models to load them, with each bearing their benefits and drawbacks. Choose whichever works best for you.
