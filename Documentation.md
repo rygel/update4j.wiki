@@ -396,13 +396,13 @@ If the base is specified, and the file has one of the two (only URI or path) spe
 
 # Classloading
 
-If you're running into `ClassNotFoundException` or `NoClassDefFoundError`, don't go any further. Add this JVM flag to the startup command:
+If you're running into `ClassNotFoundException` or `NoClassDefFoundError`, stop! Add this JVM flag to the startup command:
 
 ```shell
 $ java -Djava.system.class.loader=org.update4j.DynamicClassLoader <your commands here>
 ```
 
-Ok, now the exceptions disappeared; read on.
+Ok, now that the exceptions disappeared; read on.
 
 ## Classloading Model
 
