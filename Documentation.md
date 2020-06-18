@@ -452,7 +452,7 @@ When the business app itself launches another config in itself, it will look up 
 
 If you start the JVM with the `-Djava.system.class.loader=org.update4j.DynamicClassLoader` flag, the bootstrap itself will be loaded using that same loader. After launching, the bootstrap has full access to the business app. Unless another `DynamicClassLoader` instance has been used as the thread context classloader, every single class in the classpath gets loaded on the same loader. Modular jars will still use a new classloader for each launch, with the current context classloader as its parent, no matter if a custom loader was set as the context loader or the system loader was used for the classpath.
 
-When the business app itself launches another config in itself, files marked for the classpath will be added to the system classloader (unless a new instance of `DynamicClassLoader` or a loader that has it as its parent was set as context loader). The new modulepath will create a new classloader with the first business app's module classploader as its parent. It then sets the modulepath classloader (or if no file was marked for the modulepath, the current context class loader) as the launch thread context classloader.
+When the business app itself launches another config in itself, files marked for the classpath will be added to the system classloader (unless a new instance of `DynamicClassLoader` or a loader that has it as its parent was set as context loader). The new modulepath will create a new classloader with the first business app's module classloader as its parent. It then sets the modulepath classloader (or if no file was marked for the modulepath, the current context class loader) as the launch thread context classloader.
 
 #### Pros
 
