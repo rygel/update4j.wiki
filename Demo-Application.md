@@ -31,7 +31,7 @@ I did this for a few reasons:
 
 Running the first command will start the default bootstrap, since there aren't anything else in the classpath. It reads the config from http://docs.update4j.org/demo/setup.xml which lists 4 JavaFX files (with a different file for each OS) and a bootstrap file. Then when launched, it uses the default launcher which reads a main class name from the property `default.launcher.main.class` which was set to `org.update4j.Bootstrap`. This means it points to the class that will look for delegates. But this time around it will not start the default bootstrap, since the new bootstrap file was already dynamically augmented to the classpath and it has a higher `version()` number.
 
- In a sane environment you should never do this (point back to `org.update4j.Bootstrap`) but instead list the launcher class name in `<provider launcher="com.example.MyLauncher" />` in the config (or `configBuilder.launcher()` in the builder)
+ In a sane environment you should never do this (point back to `org.update4j.Bootstrap`) but instead list the launcher class name in [`Configuration.Builder::launcher`](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/Configuration.Builder.html#launcher(java.lang.String))
 
 The second bootstrap then reads a different config from http://docs.update4j.org/demo/business/config.xml which lists the business application plus a few popular JavaFX libraries.
 
