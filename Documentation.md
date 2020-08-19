@@ -44,21 +44,14 @@ There are 2 ways to start the bootstrap:
 * **Delegate Mode:**
   Run update4j's main method (by starting as a JAR file or module) `org.update4j.Bootstrap` and it will forward the process to a registered delegate. Continue to use this library as in standard mode. This mechanism allows you to easily update your bootstrap by simply adding a newer delegate to the classpath or modulepath.<br><br>The delegation process might also be useful for 3rd party bootstraps, as a JavaFX front-end; by simply having them in the classpath/modulepath it will be loaded automatically.<br><br>You should generally not use delegate mode in the beginning, as it adds an extra layer of complexity to the development. Instead, migrate once everything runs smoothly on standard mode. Also, bear in mind that this isn't a complete solution to updating 3rd party dependencies in the bootstrap. [See the "Important" block](https://github.com/update4j/update4j/wiki/Documentation#dealing-with-providers) for more details.
 
-Once your bootstrap application is running (in either mode) you will normally do some setups of your choice and then load a configuration from a location of your choice. Once the configuration is loaded there are generally 3 paths to continue:
+Once your bootstrap application is running (in either mode) you will normally do some setups of your choice and then load a configuration from a location of your choice. Once the configuration is loaded you will generally:
 
-* **Update:** Using the configuration, update4j will locate your local files and check if they are synchronized by comparing the checksum of the file with the one declared in the config. In the event the system detects that updates should be performed it will download *only the files that require an update*. You can also provide a public key and all downloads will be verified against the signature declared in the config.<br><br>You can optionally monitor the download progress by providing an `UpdateHandler`. By default, all progress will be reported in the console.
+* **Update:** Using the configuration, update4j will locate your local files and check if they are synchronized by comparing the checksum of the file with the one declared in the config. In the event the system detects that updates should be performed it will download *only the files that require an update* into a zipped file at the provided location. You can also provide a public key and all downloads will be verified against the signature declared in the config.<br><be>Once the download is complete, you can install the zipped file, e.i. unpacking the files into their final location.<br><br>You can optionally monitor the download progress by providing an `UpdateHandler`. By default, all progress will be reported in the console.
 
 * **Launch:** Using your already running bootstrap application, dynamically load your business application onto the running VM by extending the classpath, or using a [`ModuleLayer`](https://docs.oracle.com/javase/9/docs/api/java/lang/ModuleLayer.html) for modular jars -- depending on the configuration. This is effectively the handover from the bootstrap to your regular application.<br><br>When handing over the process it will call the `run()` method of the highest version registered `Launcher`, or an instance passed in the `launch()` method. By default, it will use the `DefaultLauncher` that starts a `main(String[])` according to a known main class.
 
-* **Update to Temp Directory:** While some applications may want to always run the newest version and may check for updates *before* the launch, some applications might make it completely user-feedback based. You may first launch your app before any update check, silently check if updates are available and tell the user that updates are available. The user may opt to update it now, but be aware that you cannot ***replace*** your old files as the JVM locks them upon launch. You might of-course create new files, but you will have to control the [deletions of the old files yourself](http://docs.update4j.org/javadoc/update4j/org.update4j/org/update4j/Configuration.html#deleteOldFiles(org.update4j.Configuration)).<br><br> Update4j gives a nice alternative: Namely, download all new files to a predefined directory, restart the whole application and finalize the update in the bootstrap upon restart by calling `Update::finalizeUpdate`, then launch the newest version.<br><br>Be aware, files that are required in the bootstrap will only be available after another restart after finalization. Otherwise, for business dependencies, it should be all ready once finalized.
 
-<br>
-
-> &star; **Note:** Per [#76](https://github.com/update4j/update4j/issues/76), update to temporary directory will be replaced by a far more powerful update into archive and install. We plan to deprecate `updateTemp()` once this is available.
-
-<br>
-
-You can combine them in any way you feel works best for you.
+You can combine them in any way you feel works best for you, like launching, and then updating without installing and only install on the next startup.
 
 
 # Example
@@ -91,21 +84,20 @@ Using config methods:
 
 ```java
 /*
- * Updates all outdated files
+ * Downloads all outdated files into the zip
  */
-config.update();
+config.update(UpdateOptions.archive("update.zip"));
+
+/*
+ * Install the archive
+ */
+Archive.read("update.zip").install();
 
 
 /*
  * Updates all outdated files and verifies against the given public key
  */
-config.update(myPubKey);
-
-/*
- * Updates all outdated files and saves them in a temporary location.
- * To finalize the update, call Update.finalizeUpdate()
- */
-config.updateTemp(tempDir);
+config.update(UpdateOptions.archive("update.zip").publicKey(myPubKey));
 
 /*
  * Launches the business application
