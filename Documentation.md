@@ -520,7 +520,7 @@ Let us present 2 possibilities to get maximum updatibility for jlink images. The
 
 Our goal is to create a minimal image of just system modules that are inherently non-updatable. We want to include __all__ system modules we will ever want to use in the lifetime of the business app. If you ever depend on a system module that is not present in the image the only choice will be to redistribute a new image (but nothing keeps you from using update4j itself to do that). 
 
-`java.xml` is the only system module required by update4j, so this should always be included.
+`java.xml` is the only system module required by update4j, `jdk.zipfs` is required if you want to use archive-based updating (added since version 1.5.0), so include them in the image.
 
 
 ### Create the image
@@ -529,7 +529,7 @@ Our goal is to create a minimal image of just system modules that are inherently
 To create an image, run this command:
 
 ```shell
-jlink --add-modules java.xml,any.sys,mod.you.will,ever.need  --output image --no-header-files --no-man-pages --compress=2
+jlink --add-modules java.xml,jdk.zipfs,any.sys,mod.you.will,ever.need  --output image --no-header-files --no-man-pages --compress=2
 ```
 
 Where `any.sys`,`mod.you.will` and `ever.need` should be replaced with real system modules.
