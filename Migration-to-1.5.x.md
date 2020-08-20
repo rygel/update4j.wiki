@@ -6,12 +6,14 @@ boolean success = config.update(myKey, myInjectable);
 
 // And this
 Path tempDir = Paths.get("update);
-boolean success config.updateTemp(tempDir);
+boolean success config.updateTemp(tempDir, myKey, myInjectable);
 if(success)
     Update.finalizeUpdate(tempDir);
 
 // Become
-UpdateResult result = config.update(UpdateOptions.archive("my-archive.zip"));
+UpdateResult result = config.update(UpdateOptions.archive("my-archive.zip")
+                                                 .publicKey(myKey)
+                                                 .injectable(myInjectable));
 if(result.getException() == null) // success
     Archive.read("my-archive.zip").install();
 ```
