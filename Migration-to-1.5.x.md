@@ -1,0 +1,19 @@
+Migrating to the new archive-based update is easy; use the `UpdateOptions::archive` builder to pass all options. You should then remember to `install` the archive:
+
+```java
+// This
+boolean success = config.update(myKey, myInjectable);
+
+// And this
+Path tempDir = Paths.get("update);
+boolean success config.updateTemp(tempDir);
+if(success)
+    Update.finalizeUpdate(tempDir);
+
+// Become
+UpdateResult result = config.update(UpdateOptions.archive("my-archive.zip"));
+if(result.getException() == null) // success
+    Archive.read("my-archive.zip").install();
+```
+
+Additionally, if you use a minified runtime image, you'll have to add the `jdk.zipfs` module. It is a `static` required module, meaning it will still run without it, but you can't use the new archive based update model without it being present.
