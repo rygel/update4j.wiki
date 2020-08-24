@@ -614,14 +614,14 @@ While there might be endless possible valid setups, perhaps the most flexible wo
 Executable 1 (business app):
 1. Start as usual.
 2. Check if executable 2's config has been updated, if yes update it.
-3. Check if executable 1's config itself has been updated, if yes do a temp update.
-4. At shutdown, if a temp update is present (`Update.containsUpdate()`) start executable 2.
+3. Check if executable 1's config itself has been updated, if yes do an update but without installing.
+4. At shutdown, if an update archive is present start executable 2.
 
-Executable 2 (finalizer):
+Executable 2 (installer):
 1. Add a slight pause to let executable 1 to fully shut down and unlock files.
-2. Finalize the temp update.
+2. Install the update.
 
-This results in a fully self-updating application but means we have 2 images and makes the installation size much larger. Plans to have the finalization process running as a native script instead is in the works, so we can just have a business app without a bootstrap at all.
+This results in a fully self-updating application but means we have 2 images and makes the installation size much larger. Plans to have the installation process running as a native script instead is in the works, so we can just have a business app without a bootstrap at all.
 
 
   [1]: https://i.stack.imgur.com/gfXkA.png
