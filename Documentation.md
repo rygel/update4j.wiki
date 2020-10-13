@@ -450,7 +450,7 @@ When the business app itself launches another config in itself, files marked for
 
 - Everything just works. This should be your first fix when bumping into classloader related issues.
 - Configurable from the command-line.
-- Everybody has access to everybody else (unless the modulepath that follows the rules of the Java Module System) which might be desired in some cases.
+- Everybody has access to everybody else (except of the modulepath that follows the rules of the Java Module System) which might be desired in some cases.
 
 #### Cons
 
@@ -466,7 +466,7 @@ Using classpath or modulepath or even mixing them both is fully supported. You c
 
 > &star; **Important:** Files that are loaded dynamically, i.e. is marked either `classpath="true"` or `modulepath="true"` must **not** be loaded on the JVM boot classpath or modulepath. Errors such as locked files and `NoClassDefFoundError` will happen otherwise.
 
-Files that are run in the bootstrap application, such as delegates, update handlers and its dependencies must be loaded by the JVM boot classpath or modulepath. Since these files get locked upon running the application these files are not normally updatable. Services (as `Delegate` and `UpdateHandler`) are updated by simply putting a newer version (with higher version number) in the boot classpath or modulepath.
+Files that are run in the bootstrap application, such as delegates, update handlers and its dependencies must be loaded by the JVM boot classpath or modulepath. Since these files get locked upon running the application these files are not normally updatable. Services (as `Delegate` and `UpdateHandler`) are updated by simply putting a newer version (with higher version number) in the boot classpath or modulepath. Or even better, by using a launcher script, as explained in [Integration with jlink](https://github.com/update4j/update4j/wiki/Documentation#1-system-module-only-image).
 
 Launchers should generally be loaded dynamically, and should not be in the boot classpath, otherwise, it will not have full access to dynamically loaded classes unless you reflect with the context class-loader.
 
