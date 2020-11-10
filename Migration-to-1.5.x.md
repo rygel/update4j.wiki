@@ -6,7 +6,7 @@ boolean success = config.update(myKey, myInjectable);
 
 // And this
 Path tempDir = Paths.get("update");
-boolean success config.updateTemp(tempDir, myKey, myInjectable);
+boolean success = config.updateTemp(tempDir, myKey, myInjectable);
 if(success)
     Update.finalizeUpdate(tempDir);
 
