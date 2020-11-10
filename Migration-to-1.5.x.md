@@ -11,7 +11,7 @@ if(success)
     Update.finalizeUpdate(tempDir);
 
 // Become
-const zip = Paths.get("my-archive.zip"); // you can work with string only too
+Path zip = Paths.get("my-archive.zip"); // you can work with string only too
 UpdateResult result = config.update(UpdateOptions.archive(zip)
                                                  .publicKey(myKey)
                                                  .injectable(myInjectable));
