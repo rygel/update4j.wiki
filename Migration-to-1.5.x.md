@@ -5,7 +5,7 @@ Migrating to the new archive-based update is easy; use the `UpdateOptions::archi
 boolean success = config.update(myKey, myInjectable);
 
 // And this
-Path tempDir = Paths.get("update);
+Path tempDir = Paths.get("update");
 boolean success config.updateTemp(tempDir, myKey, myInjectable);
 if(success)
     Update.finalizeUpdate(tempDir);
