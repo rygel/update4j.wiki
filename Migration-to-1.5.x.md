@@ -14,6 +14,11 @@ if(success)
 UpdateResult result = config.update(UpdateOptions.archive("my-archive.zip")
                                                  .publicKey(myKey)
                                                  .injectable(myInjectable));
+
+// optionally check if anything was downloaded, or nothing changed
+if(!Files.exists(Paths.get("my-archive.zip")))
+    return;
+
 if(result.getException() == null) // success
     Archive.read("my-archive.zip").install();
 ```
