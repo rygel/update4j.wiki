@@ -16,8 +16,7 @@ UpdateResult result = config.update(UpdateOptions.archive(zip)
                                                  .publicKey(myKey)
                                                  .injectable(myInjectable));
 
-// optionally check if anything was downloaded, or nothing changed
-if(!Files.exists(zip))
+if(!Files.exists(zip)) // optionally check if anything was downloaded, or nothing changed
     return;
 
 if(result.getException() == null) // success
